@@ -22,6 +22,8 @@ import LinearGradient from 'react-native-linear-gradient';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import axios from 'axios';
+import DeliveryChallanParityFields from '../Components/DeliveryChallanParityFields';
+import {readParityFields, appendParityFields, validateParityFields} from '../utils/deliveryChallanParity';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Camera} from 'react-native-camera-kit';
 
@@ -64,6 +66,7 @@ const Dcinternalpage = ({navigation, route}) => {
 
   // Form data state with all API fields
   const [formData, setFormData] = useState({
+    ...readParityFields(),
     // Basic form data
     formNo: '',
     date: null,
@@ -272,6 +275,7 @@ const Dcinternalpage = ({navigation, route}) => {
   const populateFormData = data => {
     // Populate all form fields from API response
     setFormData({
+      ...readParityFields(data),
       formNo: data.form_no || '',
       date: data.select_date ? new Date(data.select_date) : null,
       deliveryMode: data.delivery_mode || 'Self Pickup',
@@ -672,6 +676,11 @@ const Dcinternalpage = ({navigation, route}) => {
 
   // Validate Form for Update
   const validateForm = () => {
+    const parityError = validateParityFields(formData);
+    if (parityError) {
+      Alert.alert('Validation Error', parityError);
+      return false;
+    }
     const requiredFields = [
       'customerName', 'parentage', 'address', 'mobileNo', 
       'tractorName', 'tractorModel', 'chassisNo', 'engineNo', 
@@ -784,6 +793,7 @@ const Dcinternalpage = ({navigation, route}) => {
 
   const prepareFormData = () => {
     const formDataToSend = new FormData();
+    appendParityFields(formDataToSend, formData);
 
     // Add all form fields with exact API field names
     formDataToSend.append('id', existingFormId.toString());
@@ -1349,6 +1359,13 @@ const Dcinternalpage = ({navigation, route}) => {
           </LinearGradient>
         </View>
 
+        <DeliveryChallanParityFields
+          section="delivery"
+          form={formData}
+          onChange={handleInputChange}
+          editable={isEditMode && !loading}
+        />
+
         {/* Delivery Mode */}
         <View style={styles.deliveryModeContainer}>
           <Text style={styles.sectionLabel}>Delivery Mode</Text>
@@ -1374,7 +1391,7 @@ const Dcinternalpage = ({navigation, route}) => {
                     styles.deliveryModeText,
                     formData.deliveryMode === 'Self Pickup' && styles.deliveryModeTextSelected,
                   ]}>
-                  Self Pickup
+                  Customer Delivery
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -1400,7 +1417,7 @@ const Dcinternalpage = ({navigation, route}) => {
                     styles.deliveryModeText,
                     formData.deliveryMode === 'Branch' && styles.deliveryModeTextSelected,
                   ]}>
-                  Branch
+                  Branch Delivery
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -1752,6 +1769,19 @@ const Dcinternalpage = ({navigation, route}) => {
             )}
           </View>
         )}
+
+        <DeliveryChallanParityFields
+          section="address"
+          form={formData}
+          onChange={handleInputChange}
+          editable={isEditMode && !loading}
+        />
+        <DeliveryChallanParityFields
+          section="tractor"
+          form={formData}
+          onChange={handleInputChange}
+          editable={isEditMode && !loading}
+        />
 
         {/* Tractor Details Heading */}
         <Text style={styles.sectionHeading}>Tractor Details</Text>
@@ -2243,6 +2273,13 @@ const Dcinternalpage = ({navigation, route}) => {
             </View>
           </View>
         </View>
+
+        <DeliveryChallanParityFields
+          section="implements"
+          form={formData}
+          onChange={handleInputChange}
+          editable={isEditMode && !loading}
+        />
 
         {/* Accessories Heading */}
         <View style={styles.accessoriesHeader}>

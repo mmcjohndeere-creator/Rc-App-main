@@ -319,7 +319,7 @@ const Dcformscreen = ({ navigation }) => {
                   <Icon name="local-shipping" size={16} color="#666" />
                   <Text style={styles.detailLabel}>Delivery Mode: </Text>
                   <Text style={styles.detailValue} numberOfLines={1}>
-                    {item.delivery_mode || 'N/A'}
+                    {item.delivery_mode === 'Self Pickup' ? 'Customer Delivery' : item.delivery_mode === 'Branch' ? 'Branch Delivery' : item.delivery_mode || 'N/A'}
                   </Text>
                 </View>
               </View>

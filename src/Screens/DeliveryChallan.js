@@ -21,6 +21,8 @@ import LinearGradient from 'react-native-linear-gradient';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import axios from 'axios';
+import DeliveryChallanParityFields from '../Components/DeliveryChallanParityFields';
+import {readParityFields, appendParityFields, validateParityFields} from '../utils/deliveryChallanParity';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Camera} from 'react-native-camera-kit';
 
@@ -80,6 +82,7 @@ const DeliveryChallan = ({navigation, route}) => {
   const [loadingModels, setLoadingModels] = useState(false);
 
   const [formData, setFormData] = useState({
+    ...readParityFields(),
     formNo: '',
     date: null,
     deliveryMode: 'Self Pickup', // Changed default to match API
@@ -638,6 +641,7 @@ const DeliveryChallan = ({navigation, route}) => {
 
           // Pre-populate form data with API field names
           setFormData({
+            ...readParityFields(editData),
             formNo: editData.form_no || '',
             date: editData.select_date ? new Date(editData.select_date) : null,
             deliveryMode: editData.delivery_mode || 'Self Pickup',
@@ -954,6 +958,11 @@ const DeliveryChallan = ({navigation, route}) => {
   };
 
   const validateForm = () => {
+    const parityError = validateParityFields(formData);
+    if (parityError) {
+      Alert.alert('Validation Error', parityError);
+      return false;
+    }
     const requiredFields = [
       'customerName',
       'parentage',
@@ -1185,6 +1194,7 @@ const DeliveryChallan = ({navigation, route}) => {
 
   const prepareFormData = () => {
     const formDataToSend = new FormData();
+    appendParityFields(formDataToSend, formData);
 
     // Add form data with exact field names as expected by API
     formDataToSend.append('user_id', userId);
@@ -1754,6 +1764,13 @@ const DeliveryChallan = ({navigation, route}) => {
           </LinearGradient>
         </View>
 
+        <DeliveryChallanParityFields
+          section="delivery"
+          form={formData}
+          onChange={handleInputChange}
+          editable={!loading}
+        />
+
         {/* Delivery Mode */}
         <View style={styles.deliveryModeContainer}>
           <Text style={styles.sectionLabel}>Delivery Mode</Text>
@@ -1779,7 +1796,7 @@ const DeliveryChallan = ({navigation, route}) => {
                     formData.deliveryMode === 'Self Pickup' &&
                       styles.deliveryModeTextSelected,
                   ]}>
-                  Self Pickup
+                  Customer Delivery
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -1805,7 +1822,7 @@ const DeliveryChallan = ({navigation, route}) => {
                     formData.deliveryMode === 'Branch' &&
                       styles.deliveryModeTextSelected,
                   ]}>
-                  Branch
+                  Branch Delivery
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -2249,6 +2266,19 @@ const DeliveryChallan = ({navigation, route}) => {
             )}
           </>
         )}
+
+        <DeliveryChallanParityFields
+          section="address"
+          form={formData}
+          onChange={handleInputChange}
+          editable={!loading}
+        />
+        <DeliveryChallanParityFields
+          section="tractor"
+          form={formData}
+          onChange={handleInputChange}
+          editable={!loading}
+        />
 
         {/* Tractor Details Heading */}
         <Text style={styles.sectionHeading}>Tractor Details</Text>
@@ -2815,6 +2845,13 @@ const DeliveryChallan = ({navigation, route}) => {
             </LinearGradient>
           </View>
         </View>
+
+        <DeliveryChallanParityFields
+          section="implements"
+          form={formData}
+          onChange={handleInputChange}
+          editable={!loading}
+        />
 
         {/* Accessories Heading */}
         <View style={styles.accessoriesHeader}>
