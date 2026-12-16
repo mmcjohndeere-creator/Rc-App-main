@@ -684,8 +684,8 @@ const Dcinternalpage = ({navigation, route}) => {
     }
     const requiredFields = [
       'customerName', 'parentage', 'address', 'mobileNo', 
-      'tractorName', 'tractorModel', 'chassisNo', 'engineNo', 
-      'yearOfManufacture', 'dealPrice', 'paymentStatus'
+      'tractorModel', 'chassisNo', 'engineNo', 
+      'yearOfManufacture'
     ];
 
     for (const field of requiredFields) {
@@ -723,17 +723,6 @@ const Dcinternalpage = ({navigation, route}) => {
       if (formData.relativeRelation === 'Other' && (!formData.relationOther || formData.relationOther.trim() === '')) {
         Alert.alert('Validation Error', 'Please specify the relation');
         return false;
-      }
-    }
-
-    // Exchange tractor validation
-    if (formData.isExchangeTractor === 'yes') {
-      const exchangeFields = ['oldTractorName', 'oldTractorChassisNo', 'oldTractorYearOfManufacture', 'exchangeDealAmount'];
-      for (const field of exchangeFields) {
-        if (!formData[field] || formData[field].toString().trim() === '') {
-          Alert.alert('Validation Error', `Please fill in ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}`);
-          return false;
-        }
       }
     }
 
@@ -810,21 +799,13 @@ const Dcinternalpage = ({navigation, route}) => {
     formDataToSend.append('hypothecation_other', formData.hypothecationOther || '');
     formDataToSend.append('mobile_no', formData.mobileNo);
     formDataToSend.append('is_customer', formData.isCustomer);
-    formDataToSend.append('tractor_name', formData.tractorName);
+
     formDataToSend.append('tractor_model', formData.tractorModel);
     formDataToSend.append('chassis_no', formData.chassisNo);
     formDataToSend.append('engine_no', formData.engineNo);
     formDataToSend.append('year_of_manufacture', formData.yearOfManufacture);
     formDataToSend.append('tire_make', formData.tiresMake || '');
-    formDataToSend.append('fip_make', formData.fipMake || '');
-    formDataToSend.append('battery_make', formData.batteryMake || '');
-    formDataToSend.append('deal_price', formData.dealPrice);
-    formDataToSend.append('amount_paid', formData.amountPaid || '0');
-    formDataToSend.append('finance_amount_paid', formData.financeAmountPaid || '0');
-    formDataToSend.append('total_paid', formData.totalPaid || '0');
-    formDataToSend.append('balance_amount', formData.balanceAmount || '0');
-    formDataToSend.append('payment_status', formData.paymentStatus);
-    formDataToSend.append('financier_name', formData.financierName || '');
+
     formDataToSend.append('accessories', prepareAccessoriesData());
     formDataToSend.append('terms_accepted', acceptTerms ? '1' : '0');
 
@@ -843,29 +824,13 @@ const Dcinternalpage = ({navigation, route}) => {
     formDataToSend.append('relation_other', formData.relationOther || '');
 
     // Exchange tractor fields
-    formDataToSend.append('is_exchange_tractor', formData.isExchangeTractor || '');
-    formDataToSend.append('old_tractor_name', formData.oldTractorName || '');
-    formDataToSend.append('old_tractor_chassis_no', formData.oldTractorChassisNo || '');
-    formDataToSend.append('old_tractor_year_of_manufacture', formData.oldTractorYearOfManufacture || '');
-    formDataToSend.append('exchange_deal_amount', formData.exchangeDealAmount || '');
-    formDataToSend.append('old_tractor_remark', formData.oldTractorRemark || '');
+
 
     // Additional fields
-    formDataToSend.append('location', formData.location || '');
-    formDataToSend.append('payment_method', formData.paymentMethod || 'cash');
-    formDataToSend.append('remarks', formData.remarks || '');
+
     formDataToSend.append('auth_id', formData.authId || '');
 
     // Other fields for tires, fip, battery
-    if (formData.tiresMake === 'Other') {
-      formDataToSend.append('tire_make_other', formData.tiresMakeOther || '');
-    }
-    if (formData.fipMake === 'Other') {
-      formDataToSend.append('fip_make_other', formData.fipMakeOther || '');
-    }
-    if (formData.batteryMake === 'Other') {
-      formDataToSend.append('battery_make_other', formData.batteryMakeOther || '');
-    }
 
     // Add images with proper file names
     if (customerSignature && customerSignature.startsWith('file://')) {
@@ -1204,90 +1169,27 @@ const Dcinternalpage = ({navigation, route}) => {
 
   // Dropdown Modal
   const renderDropdownModal = () => (
-    <Modal
-      visible={
-        showTractorModelDropdown || showTiresMakeDropdown || showFipMakeDropdown ||
-        showBatteryMakeDropdown || showPaymentStatusDropdown || showFinancerDropdown ||
-        showHypothecationDropdown || showRelationDropdown || showExchangeTractorDropdown
-      }
-      transparent={true}
-      animationType="slide"
-      onRequestClose={() => {
-        setShowTractorModelDropdown(false);
-        setShowTiresMakeDropdown(false);
-        setShowFipMakeDropdown(false);
-        setShowBatteryMakeDropdown(false);
-        setShowPaymentStatusDropdown(false);
-        setShowFinancerDropdown(false);
-        setShowHypothecationDropdown(false);
-        setShowRelationDropdown(false);
-        setShowExchangeTractorDropdown(false);
-      }}>
-      <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>
-              {showTractorModelDropdown && 'Select Tractor Model'}
-              {showTiresMakeDropdown && 'Select Tires Make'}
-              {showFipMakeDropdown && 'Select FIP Make'}
-              {showBatteryMakeDropdown && 'Select Battery Make'}
-              {showPaymentStatusDropdown && 'Select Payment Status'}
-              {showFinancerDropdown && 'Select Financier'}
-              {showHypothecationDropdown && 'Select Hypothecation'}
-              {showRelationDropdown && 'Select Relation'}
-              {showExchangeTractorDropdown && 'Select Exchange Option'}
-            </Text>
-            <TouchableOpacity
-              onPress={() => {
-                setShowTractorModelDropdown(false);
-                setShowTiresMakeDropdown(false);
-                setShowFipMakeDropdown(false);
-                setShowBatteryMakeDropdown(false);
-                setShowPaymentStatusDropdown(false);
-                setShowFinancerDropdown(false);
-                setShowHypothecationDropdown(false);
-                setShowRelationDropdown(false);
-                setShowExchangeTractorDropdown(false);
-              }}
-              style={styles.closeButton}>
-              <Icon name="close" size={24} color="#000" />
-            </TouchableOpacity>
+    <Modal visible={showTractorModelDropdown || showRelationDropdown}
+          transparent={true} animationType="slide"
+          onRequestClose={()=>{setShowTractorModelDropdown(false);setShowRelationDropdown(false);}}>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>{showTractorModelDropdown ? "Select Tractor Model" : "Select Relation"}</Text>
+                <TouchableOpacity accessibilityLabel="Close" onPress={()=>{setShowTractorModelDropdown(false);setShowRelationDropdown(false);}} style={styles.closeButton}>
+                  <Icon name="close" size={24} color="#17382A"/>
+                </TouchableOpacity>
+              </View>
+              <FlatList data={showTractorModelDropdown ? tractorModels : relationOptions}
+                keyExtractor={(item,index)=>index.toString()}
+                style={styles.dropdownList}
+                renderItem={({item})=><TouchableOpacity style={styles.dropdownItem}
+                  onPress={()=>showTractorModelDropdown ? handleTractorModelSelect(item) : handleRelationSelect(item)}>
+                  <Text style={styles.dropdownItemText}>{item}</Text>
+                </TouchableOpacity>}/>
+            </View>
           </View>
-          <FlatList
-            data={
-              showTractorModelDropdown ? tractorModels :
-              showTiresMakeDropdown ? tiresMakes :
-              showFipMakeDropdown ? fipMakes :
-              showBatteryMakeDropdown ? batteryMakes :
-              showPaymentStatusDropdown ? paymentStatuses :
-              showFinancerDropdown ? hypothecationOptions :
-              showHypothecationDropdown ? hypothecationOptions :
-              showRelationDropdown ? relationOptions :
-              showExchangeTractorDropdown ? exchangeOptions : []
-            }
-            renderItem={({item}) => (
-              <TouchableOpacity
-                style={styles.dropdownItem}
-                onPress={() => {
-                  if (showTractorModelDropdown) handleTractorModelSelect(item);
-                  else if (showTiresMakeDropdown) handleTiresMakeSelect(item);
-                  else if (showFipMakeDropdown) handleFipMakeSelect(item);
-                  else if (showBatteryMakeDropdown) handleBatteryMakeSelect(item);
-                  else if (showPaymentStatusDropdown) handlePaymentStatusSelect(item);
-                  else if (showFinancerDropdown) handleFinancierSelect(item);
-                  else if (showHypothecationDropdown) handleHypothecationSelect(item);
-                  else if (showRelationDropdown) handleRelationSelect(item);
-                  else if (showExchangeTractorDropdown) handleExchangeTractorSelect(item);
-                }}>
-                <Text style={styles.dropdownItemText}>{item}</Text>
-              </TouchableOpacity>
-            )}
-            keyExtractor={(item, index) => index.toString()}
-            style={styles.dropdownList}
-          />
-        </View>
-      </View>
-    </Modal>
+        </Modal>
   );
 
   if (fetchLoading) {
@@ -1303,7 +1205,7 @@ const Dcinternalpage = ({navigation, route}) => {
     <View style={[styles.container, {paddingTop: insets.top, paddingBottom: insets.bottom}]}>
       {/* Header */}
       <LinearGradient
-        colors={['#7E5EA9', '#20AEBC']}
+        colors={['#102F26', '#102F26']}
         start={{x: 0, y: 0}}
         end={{x: 1, y: 0}}
         style={styles.header}>
@@ -1344,7 +1246,7 @@ const Dcinternalpage = ({navigation, route}) => {
         <View style={styles.inputContainer}>
           <Text style={styles.fieldLabel}>Date</Text>
           <LinearGradient
-            colors={['#7E5EA9', '#20AEBC']}
+            colors={['#CBD9D0', '#CBD9D0']}
             start={{x: 0, y: 0}}
             end={{x: 1, y: 0}}
             style={styles.inputGradient}>
@@ -1383,8 +1285,8 @@ const Dcinternalpage = ({navigation, route}) => {
               <LinearGradient
                 colors={
                   formData.deliveryMode === 'Self Pickup'
-                    ? ['#7E5EA9', '#20AEBC']
-                    : ['#7E5EA9', '#20AEBC']
+                    ? ['#176344', '#176344']
+                    : ['#E6F0E9', '#E6F0E9']
                 }
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
@@ -1409,8 +1311,8 @@ const Dcinternalpage = ({navigation, route}) => {
               <LinearGradient
                 colors={
                   formData.deliveryMode === 'Branch'
-                    ? ['#7E5EA9', '#20AEBC']
-                    : ['#7E5EA9', '#20AEBC']
+                    ? ['#176344', '#176344']
+                    : ['#E6F0E9', '#E6F0E9']
                 }
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
@@ -1437,7 +1339,7 @@ const Dcinternalpage = ({navigation, route}) => {
               <View style={styles.fullWidthInputContainer}>
                 <Text style={styles.fieldLabel}>Branch Name</Text>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#CBD9D0', '#CBD9D0']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.inputGradient}>
@@ -1455,7 +1357,7 @@ const Dcinternalpage = ({navigation, route}) => {
               <View style={styles.fullWidthInputContainer}>
                 <Text style={styles.fieldLabel}>Branch Person Name</Text>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#CBD9D0', '#CBD9D0']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.inputGradient}>
@@ -1473,7 +1375,7 @@ const Dcinternalpage = ({navigation, route}) => {
               <View style={styles.fullWidthInputContainer}>
                 <Text style={styles.fieldLabel}>Branch Address</Text>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#CBD9D0', '#CBD9D0']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.inputGradient}>
@@ -1493,7 +1395,7 @@ const Dcinternalpage = ({navigation, route}) => {
               <View style={styles.fullWidthInputContainer}>
                 <Text style={styles.fieldLabel}>Branch Phone</Text>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#CBD9D0', '#CBD9D0']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.inputGradient}>
@@ -1517,7 +1419,7 @@ const Dcinternalpage = ({navigation, route}) => {
           <View style={styles.inputContainer}>
             <Text style={styles.fieldLabel}>Customer Name</Text>
             <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
+              colors={['#CBD9D0', '#CBD9D0']}
               start={{x: 0, y: 0}}
               end={{x: 1, y: 0}}
               style={styles.inputGradient}>
@@ -1532,7 +1434,7 @@ const Dcinternalpage = ({navigation, route}) => {
           <View style={styles.inputContainer}>
             <Text style={styles.fieldLabel}>Parentage</Text>
             <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
+              colors={['#CBD9D0', '#CBD9D0']}
               start={{x: 0, y: 0}}
               end={{x: 1, y: 0}}
               style={styles.inputGradient}>
@@ -1550,7 +1452,7 @@ const Dcinternalpage = ({navigation, route}) => {
           <View style={styles.fullWidthInputContainer}>
             <Text style={styles.fieldLabel}>Address</Text>
             <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
+              colors={['#CBD9D0', '#CBD9D0']}
               start={{x: 0, y: 0}}
               end={{x: 1, y: 0}}
               style={styles.inputGradient}>
@@ -1572,7 +1474,7 @@ const Dcinternalpage = ({navigation, route}) => {
           <View style={styles.inputContainer}>
             <Text style={styles.fieldLabel}>Mobile No</Text>
             <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
+              colors={['#CBD9D0', '#CBD9D0']}
               start={{x: 0, y: 0}}
               end={{x: 1, y: 0}}
               style={styles.inputGradient}>
@@ -1609,7 +1511,7 @@ const Dcinternalpage = ({navigation, route}) => {
               <View style={styles.fullWidthInputContainer}>
                 <Text style={styles.fieldLabel}>Representative Name</Text>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#CBD9D0', '#CBD9D0']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.inputGradient}>
@@ -1627,7 +1529,7 @@ const Dcinternalpage = ({navigation, route}) => {
               <View style={styles.fullWidthInputContainer}>
                 <Text style={styles.fieldLabel}>Father's Name</Text>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#CBD9D0', '#CBD9D0']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.inputGradient}>
@@ -1645,7 +1547,7 @@ const Dcinternalpage = ({navigation, route}) => {
               <View style={styles.fullWidthInputContainer}>
                 <Text style={styles.fieldLabel}>Representative Address</Text>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#CBD9D0', '#CBD9D0']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.inputGradient}>
@@ -1665,7 +1567,7 @@ const Dcinternalpage = ({navigation, route}) => {
               <View style={styles.fullWidthInputContainer}>
                 <Text style={styles.fieldLabel}>Representative Phone</Text>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#CBD9D0', '#CBD9D0']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.inputGradient}>
@@ -1684,7 +1586,7 @@ const Dcinternalpage = ({navigation, route}) => {
               <View style={styles.inputContainer}>
                 <Text style={styles.fieldLabel}>Relation with Owner</Text>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#CBD9D0', '#CBD9D0']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.inputGradient}>
@@ -1703,7 +1605,7 @@ const Dcinternalpage = ({navigation, route}) => {
                 <View style={styles.fullWidthInputContainer}>
                   <Text style={styles.fieldLabel}>Relation Details</Text>
                   <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
+                    colors={['#CBD9D0', '#CBD9D0']}
                     start={{x: 0, y: 0}}
                     end={{x: 1, y: 0}}
                     style={styles.inputGradient}>
@@ -1735,23 +1637,8 @@ const Dcinternalpage = ({navigation, route}) => {
         {/* Tractor Details Heading */}
         <Text style={styles.sectionHeading}>Tractor Details</Text>
 
-        {/* Tractor Name & Model */}
+        {/* Tractor Model */}
         <View style={styles.inputRow}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.fieldLabel}>Tractor Name</Text>
-            <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 0}}
-              style={styles.inputGradient}>
-              {renderInputField(
-                formData.tractorName,
-                text => handleInputChange('tractorName', text),
-                'Tractor Name',
-              )}
-            </LinearGradient>
-          </View>
-          <View style={{marginBottom: 15}} />
           <View style={styles.inputContainer}>
             <Text style={styles.fieldLabel}>Tractor Model</Text>
             {loadingTractorModels ? (
@@ -1763,7 +1650,7 @@ const Dcinternalpage = ({navigation, route}) => {
               </View>
             ) : (
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1782,7 +1669,7 @@ const Dcinternalpage = ({navigation, route}) => {
           <View style={styles.inputContainer}>
             <Text style={styles.fieldLabel}>Chassis No</Text>
             <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
+              colors={['#CBD9D0', '#CBD9D0']}
               start={{x: 0, y: 0}}
               end={{x: 1, y: 0}}
               style={styles.inputGradient}>
@@ -1807,7 +1694,7 @@ const Dcinternalpage = ({navigation, route}) => {
           <View style={styles.inputContainer}>
             <Text style={styles.fieldLabel}>Engine No</Text>
             <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
+              colors={['#CBD9D0', '#CBD9D0']}
               start={{x: 0, y: 0}}
               end={{x: 1, y: 0}}
               style={styles.inputGradient}>
@@ -1835,7 +1722,7 @@ const Dcinternalpage = ({navigation, route}) => {
           <View style={styles.inputContainer}>
             <Text style={styles.fieldLabel}>Year of Manufacture</Text>
             <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
+              colors={['#CBD9D0', '#CBD9D0']}
               start={{x: 0, y: 0}}
               end={{x: 1, y: 0}}
               style={styles.inputGradient}>
@@ -1853,373 +1740,6 @@ const Dcinternalpage = ({navigation, route}) => {
                 />
               )}
             </LinearGradient>
-          </View>
-        </View>
-
-        {/* Tires Make with Other option */}
-        <View style={styles.inputRow}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.fieldLabel}>Tires Make</Text>
-            <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 0}}
-              style={styles.inputGradient}>
-              {renderDropdownField(
-                formData.tiresMake,
-                () => setShowTiresMakeDropdown(true),
-                'Select Tires Make',
-              )}
-            </LinearGradient>
-          </View>
-        </View>
-
-        {/* Tires Make Other - Conditionally Rendered */}
-        {formData.tiresMake === 'Other' && (
-          <View style={styles.inputRow}>
-            <View style={styles.fullWidthInputContainer}>
-              <Text style={styles.fieldLabel}>Tires Make Details</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                start={{x: 0, y: 0}}
-                end={{x: 1, y: 0}}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.tiresMakeOther,
-                  text => handleInputChange('tiresMakeOther', text),
-                  'Enter Other Tires Make',
-                )}
-              </LinearGradient>
-            </View>
-          </View>
-        )}
-
-        {/* FIP Make with Other option */}
-        <View style={styles.inputRow}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.fieldLabel}>FIP Make</Text>
-            <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 0}}
-              style={styles.inputGradient}>
-              {renderDropdownField(
-                formData.fipMake,
-                () => setShowFipMakeDropdown(true),
-                'FIP Make',
-              )}
-            </LinearGradient>
-          </View>
-        </View>
-
-        {/* FIP Make Other - Conditionally Rendered */}
-        {formData.fipMake === 'Other' && (
-          <View style={styles.inputRow}>
-            <View style={styles.fullWidthInputContainer}>
-              <Text style={styles.fieldLabel}>FIP Make Details</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                start={{x: 0, y: 0}}
-                end={{x: 1, y: 0}}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.fipMakeOther,
-                  text => handleInputChange('fipMakeOther', text),
-                  'Enter Other FIP Make',
-                )}
-              </LinearGradient>
-            </View>
-          </View>
-        )}
-
-        {/* Battery Make with Other option */}
-        <View style={styles.inputRow}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.fieldLabel}>Battery Make</Text>
-            <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 0}}
-              style={styles.inputGradient}>
-              {renderDropdownField(
-                formData.batteryMake,
-                () => setShowBatteryMakeDropdown(true),
-                'Select Battery Make',
-              )}
-            </LinearGradient>
-          </View>
-        </View>
-
-        {/* Battery Make Other - Conditionally Rendered */}
-        {formData.batteryMake === 'Other' && (
-          <View style={styles.inputRow}>
-            <View style={styles.fullWidthInputContainer}>
-              <Text style={styles.fieldLabel}>Battery Make Details</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                start={{x: 0, y: 0}}
-                end={{x: 1, y: 0}}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.batteryMakeOther,
-                  text => handleInputChange('batteryMakeOther', text),
-                  'Enter Other Battery Make',
-                )}
-              </LinearGradient>
-            </View>
-          </View>
-        )}
-
-        {/* Payment Details Heading */}
-        <Text style={styles.sectionHeading}>Payment Details</Text>
-
-        {/* Deal Price */}
-        <View style={styles.inputRow}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.fieldLabel}>Deal Price</Text>
-            <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 0}}
-              style={styles.inputGradient}>
-              {renderInputField(
-                formData.dealPrice,
-                text => handleInputChange('dealPrice', text),
-                'Deal Price',
-                'numeric',
-              )}
-            </LinearGradient>
-          </View>
-        </View>
-
-        {/* Amount Paid & Finance Amount Paid */}
-        <View style={styles.inputRow}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.fieldLabel}>Amount Paid</Text>
-            <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 0}}
-              style={styles.inputGradient}>
-              {renderInputField(
-                formData.amountPaid,
-                text => handleInputChange('amountPaid', text),
-                'Amount Paid',
-                'numeric',
-              )}
-            </LinearGradient>
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.fieldLabel}>Finance Amount Paid</Text>
-            <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 0}}
-              style={styles.inputGradient}>
-              {renderInputField(
-                formData.financeAmountPaid,
-                text => handleInputChange('financeAmountPaid', text),
-                'Finance Amount Paid',
-                'numeric',
-              )}
-            </LinearGradient>
-          </View>
-        </View>
-
-        {/* Total Paid & Balance Amount */}
-        <View style={styles.inputRow}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.fieldLabel}>Total Amount Paid</Text>
-            <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 0}}
-              style={styles.inputGradient}>
-              {renderInputField(
-                formData.totalPaid,
-                text => handleInputChange('totalPaid', text),
-                'Total Paid',
-                'numeric',
-              )}
-            </LinearGradient>
-          </View>
-          <View style={{marginBottom: 15}} />
-          <View style={styles.inputContainer}>
-            <Text style={styles.fieldLabel}>Total Balance Amount</Text>
-            <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 0}}
-              style={styles.inputGradient}>
-              {renderInputField(
-                formData.balanceAmount,
-                text => handleInputChange('balanceAmount', text),
-                'Balance Amount',
-                'numeric',
-              )}
-            </LinearGradient>
-          </View>
-        </View>
-
-        {/* Payment Status */}
-        <View style={styles.inputRow}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.fieldLabel}>Payment Status</Text>
-            <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 0}}
-              style={styles.inputGradient}>
-              {renderDropdownField(
-                formData.paymentStatus,
-                () => setShowPaymentStatusDropdown(true),
-                'Select Payment Status',
-              )}
-            </LinearGradient>
-          </View>
-        </View>
-
-        {/* Financer Name */}
-        <View style={styles.inputRow}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.fieldLabel}>Financier Name</Text>
-            <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
-              style={styles.inputGradient}>
-              {renderDropdownField(
-                formData.financierName,
-                () => setShowFinancerDropdown(true),
-                'Financier Name',
-              )}
-            </LinearGradient>
-          </View>
-        </View>
-
-        {/* Exchange Tractor Section */}
-        <View style={styles.exchangeSection}>
-          <Text style={styles.sectionHeading}>Exchange Tractor Details</Text>
-          
-          <View style={styles.radioSection}>
-            <Text style={styles.radioLabel}>Is Exchange Tractor?</Text>
-            <View style={styles.radioOptions}>
-              {renderRadioOption('yes', formData.isExchangeTractor, 'Yes', () => handleExchangeTractorSelect('yes'))}
-              {renderRadioOption('no', formData.isExchangeTractor, 'No', () => handleExchangeTractorSelect('no'))}
-            </View>
-          </View>
-
-          {formData.isExchangeTractor === 'yes' && (
-            <>
-              <View style={styles.inputRow}>
-                <View style={styles.fullWidthInputContainer}>
-                  <Text style={styles.fieldLabel}>Old Tractor Name</Text>
-                  <LinearGradient colors={['#7E5EA9', '#20AEBC']} style={styles.inputGradient}>
-                    {renderInputField(
-                      formData.oldTractorName,
-                      text => handleInputChange('oldTractorName', text),
-                      'Old Tractor Name'
-                    )}
-                  </LinearGradient>
-                </View>
-              </View>
-
-              <View style={styles.inputRow}>
-                <View style={styles.fullWidthInputContainer}>
-                  <Text style={styles.fieldLabel}>Old Tractor Chassis No</Text>
-                  <LinearGradient colors={['#7E5EA9', '#20AEBC']} style={styles.inputGradient}>
-                    {renderInputField(
-                      formData.oldTractorChassisNo,
-                      text => handleInputChange('oldTractorChassisNo', text),
-                      'Old Tractor Chassis No'
-                    )}
-                  </LinearGradient>
-                </View>
-              </View>
-
-              <View style={styles.inputRow}>
-                <View style={styles.fullWidthInputContainer}>
-                  <Text style={styles.fieldLabel}>Old Tractor Year of Manufacture</Text>
-                  <LinearGradient colors={['#7E5EA9', '#20AEBC']} style={styles.inputGradient}>
-                    {renderInputField(
-                      formData.oldTractorYearOfManufacture,
-                      text => handleInputChange('oldTractorYearOfManufacture', text),
-                      'Old Tractor Year of Manufacture'
-                    )}
-                  </LinearGradient>
-                </View>
-              </View>
-
-              <View style={styles.inputRow}>
-                <View style={styles.fullWidthInputContainer}>
-                  <Text style={styles.fieldLabel}>Exchange Deal Amount</Text>
-                  <LinearGradient colors={['#7E5EA9', '#20AEBC']} style={styles.inputGradient}>
-                    {renderInputField(
-                      formData.exchangeDealAmount,
-                      text => handleInputChange('exchangeDealAmount', text),
-                      'Exchange Deal Amount',
-                      'numeric'
-                    )}
-                  </LinearGradient>
-                </View>
-              </View>
-
-              <View style={styles.inputRow}>
-                <View style={styles.fullWidthInputContainer}>
-                  <Text style={styles.fieldLabel}>Old Tractor Remark</Text>
-                  <LinearGradient colors={['#7E5EA9', '#20AEBC']} style={styles.inputGradient}>
-                    {renderInputField(
-                      formData.oldTractorRemark,
-                      text => handleInputChange('oldTractorRemark', text),
-                      'Old Tractor Remark'
-                    )}
-                  </LinearGradient>
-                </View>
-              </View>
-            </>
-          )}
-        </View>
-
-        {/* Additional Fields Section */}
-        <View style={styles.additionalSection}>
-          <Text style={styles.sectionHeading}>Additional Details</Text>
-          
-          <View style={styles.inputRow}>
-            <View style={styles.fullWidthInputContainer}>
-              <Text style={styles.fieldLabel}>Location</Text>
-              <LinearGradient colors={['#7E5EA9', '#20AEBC']} style={styles.inputGradient}>
-                {renderInputField(
-                  formData.location,
-                  text => handleInputChange('location', text),
-                  'Location'
-                )}
-              </LinearGradient>
-            </View>
-          </View>
-
-          <View style={styles.inputRow}>
-            <View style={styles.fullWidthInputContainer}>
-              <Text style={styles.fieldLabel}>Remarks</Text>
-              <LinearGradient colors={['#7E5EA9', '#20AEBC']} style={styles.inputGradient}>
-                {renderInputField(
-                  formData.remarks,
-                  text => handleInputChange('remarks', text),
-                  'Remarks'
-                )}
-              </LinearGradient>
-            </View>
-          </View>
-
-          <View style={styles.inputRow}>
-            <View style={styles.fullWidthInputContainer}>
-              <Text style={styles.fieldLabel}>Auth ID</Text>
-              <LinearGradient colors={['#7E5EA9', '#20AEBC']} style={styles.inputGradient}>
-                {renderInputField(
-                  formData.authId,
-                  text => handleInputChange('authId', text),
-                  'Auth ID'
-                )}
-              </LinearGradient>
-            </View>
           </View>
         </View>
 
@@ -2433,10 +1953,10 @@ const Dcinternalpage = ({navigation, route}) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#F3F6F4',
   },
-  header: {
-    paddingVertical: 12,
+  header: {borderBottomWidth: 3, borderBottomColor: '#E6B94C', 
+    paddingVertical: 18,
     paddingHorizontal: 15,
     flexDirection: 'row',
     alignItems: 'center',
@@ -2473,7 +1993,7 @@ const styles = StyleSheet.create({
   formNo: {
     fontSize: 14,
     fontFamily: 'Inter_28pt-SemiBold',
-    color: '#000',
+    color: '#17382A',
   },
   Date: {
     fontSize: 12,
@@ -2494,7 +2014,7 @@ const styles = StyleSheet.create({
   },
   customerName: {
     fontSize: 20,
-    color: '#000',
+    color: '#17382A',
     fontFamily: 'Inter_28pt-SemiBold',
   },
   customerId: {
@@ -2531,10 +2051,10 @@ const styles = StyleSheet.create({
     color: 'white',
   },
   fieldLabel: {
-    fontSize: 14,
+    fontSize: 15,
     fontFamily: 'Inter_28pt-Medium',
     marginBottom: 5,
-    color: '#000',
+    color: '#17382A',
   },
   inputContainer: {
     marginBottom: 15,
@@ -2549,11 +2069,11 @@ const styles = StyleSheet.create({
     padding: 15,
     borderRadius: 8,
     fontSize: 14,
-    color: '#000',
+    color: '#17382A',
     fontFamily: 'Inter_28pt-Regular',
   },
   readOnlyInput: {
-    color: '#666',
+    color: '#627568',
     backgroundColor: '#f5f5f5',
   },
   iconButton: {
@@ -2566,7 +2086,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 17,
     marginBottom: 10,
-    color: '#000',
+    color: '#17382A',
     fontFamily: 'Inter_28pt-SemiBold',
     marginTop: 15,
   },
@@ -2587,7 +2107,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     textAlign: 'center',
     backgroundColor: '#fff',
-    color: '#000',
+    color: '#17382A',
     borderRadius: 8,
     fontSize: 14,
     fontFamily: 'Inter_28pt-Regular',
@@ -2597,9 +2117,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   sectionHeading: {
-    fontSize: 17,
+    fontSize: 18,
     fontFamily: 'Inter_28pt-SemiBold',
-    color: '#000',
+    color: '#17382A',
     marginBottom: 10,
     marginTop: 10,
   },
@@ -2622,12 +2142,12 @@ const styles = StyleSheet.create({
   },
   selectedText: {
     fontSize: 14,
-    color: '#000',
+    color: '#17382A',
     fontFamily: 'Inter_28pt-Regular',
   },
   placeholderText: {
     fontSize: 14,
-    color: '#666',
+    color: '#627568',
     fontFamily: 'Inter_28pt-Regular',
   },
   inputWithIcon: {
@@ -2641,9 +2161,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   radioLabel: {
-    fontSize: 17,
+    fontSize: 15,
     marginBottom: 15,
-    color: '#000',
+    color: '#17382A',
     fontFamily: 'Inter_28pt-SemiBold',
     marginTop: 10,
   },
@@ -2671,7 +2191,7 @@ const styles = StyleSheet.create({
   },
   radioText: {
     fontSize: 17,
-    color: '#000',
+    color: '#17382A',
     fontFamily: 'Inter_28pt-Regular',
   },
   accessoriesHeader: {
@@ -2706,7 +2226,7 @@ const styles = StyleSheet.create({
   },
   accessoryText: {
     fontSize: 14.5,
-    color: '#000',
+    color: '#17382A',
     flex: 1,
     fontFamily: 'Inter_28pt-Regular',
   },
@@ -2727,7 +2247,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_28pt-SemiBold',
   },
   submitButton: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 8,
     alignItems: 'center',
@@ -2753,7 +2273,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   homeButton: {
-    backgroundColor: '#20AEBC',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 8,
     alignItems: 'center',
@@ -2822,7 +2342,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 16,
     fontFamily: 'Inter_28pt-SemiBold',
-    color: '#000',
+    color: '#17382A',
   },
   closeButton: {
     padding: 4,
@@ -2837,7 +2357,7 @@ const styles = StyleSheet.create({
   },
   dropdownItemText: {
     fontSize: 14,
-    color: '#333',
+    color: '#264A39',
     fontFamily: 'Inter_28pt-Regular',
   },
   termsSection: {
@@ -2849,11 +2369,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: 'Inter_28pt-SemiBold',
     marginBottom: 10,
-    color: '#000',
+    color: '#17382A',
   },
   termItem: {
     fontSize: 12,
-    color: '#333',
+    color: '#264A39',
     marginBottom: 10,
     lineHeight: 16,
     fontFamily: 'Inter_28pt-Medium',
@@ -2882,7 +2402,7 @@ const styles = StyleSheet.create({
   checkboxInnerSelected: {backgroundColor: '#12C857'},
   termsCheckboxText: {
     fontSize: 14,
-    color: '#000',
+    color: '#17382A',
     fontFamily: 'Inter_28pt-Medium',
   },
   signatureSection: {
@@ -2898,7 +2418,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: 'Inter_28pt-Medium',
     marginBottom: 5,
-    color: '#000',
+    color: '#17382A',
   },
   signatureImageContainer: {
     alignItems: 'center',
@@ -2911,7 +2431,7 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
   },
   changeSignatureButton: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
     padding: 10,
     borderRadius: 6,
     marginTop: 8,
@@ -2922,7 +2442,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   addSignatureButton: {
-    backgroundColor: '#20AEBC',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 6,
     borderWidth: 1,
@@ -2963,7 +2483,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 12,
-    color: '#666',
+    color: '#627568',
     marginTop: 5,
     fontFamily: 'Inter_28pt-Regular',
   },

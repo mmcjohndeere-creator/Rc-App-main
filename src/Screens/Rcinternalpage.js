@@ -590,41 +590,9 @@ const Rcinternalpage = ({navigation, route}) => {
       return false;
     }
 
-    if (agricultureCertificate === 'no') {
-      Alert.alert('Validation Error', 'Form cannot be submitted when Agriculture Certificate is No');
-      return false;
-    }
-    if (agricultureCertificate === 'other' && (!agricultureOther || agricultureOther.trim() === '')) {
-      Alert.alert('Validation Error', 'Please enter Agriculture Certificate details for Other');
-      return false;
-    }
-
-    if (customerAffidavit === 'no') {
-      Alert.alert('Validation Error', 'Form cannot be submitted when Customer Affidavit is No');
-      return false;
-    }
-    if (customerAffidavit === 'other' && (!affidavitOther || affidavitOther.trim() === '')) {
-      Alert.alert('Validation Error', 'Please enter Customer Affidavit details for Other');
-      return false;
-    }
-
-    if (paymentStatus === 'balance') {
-      Alert.alert('Validation Error', 'Form cannot be submitted when Payment Status is Balance');
-      return false;
-    }
-    if (paymentStatus === 'remarks' && (!paymentRemarks || paymentRemarks.trim() === '')) {
-      Alert.alert('Validation Error', 'Please enter Payment Status remarks');
-      return false;
-    }
-
     if (rcIssued === 'yes') {
       if (!rcIssueDate) {
         Alert.alert('Validation Error', 'Please select RC issue date');
-        return false;
-      }
-    } else {
-      if (!rcNoText || rcNoText.trim() === '') {
-        Alert.alert('Validation Error', 'Please enter RC not issued details');
         return false;
       }
     }
@@ -632,11 +600,6 @@ const Rcinternalpage = ({navigation, route}) => {
     if (noPlateIssued === 'yes') {
       if (!plateIssueDate) {
         Alert.alert('Validation Error', 'Please select number plate issue date');
-        return false;
-      }
-    } else {
-      if (!plateNoText || plateNoText.trim() === '') {
-        Alert.alert('Validation Error', 'Please enter number plate not issued details');
         return false;
       }
     }
@@ -668,10 +631,6 @@ const Rcinternalpage = ({navigation, route}) => {
       }
     }
 
-    if (!customerPhoto) {
-      Alert.alert('Validation Error', 'Please add Customer Photo');
-      return false;
-    }
     if (!customerSignature) {
       Alert.alert('Validation Error', 'Please add Customer Signature');
       return false;
@@ -718,20 +677,12 @@ const Rcinternalpage = ({navigation, route}) => {
     formDataToSend.append('plate_issued', noPlateIssued === 'yes' ? 'Yes' : 'No');
     formDataToSend.append('tractor_owner', tractorOwner === 'yes' ? 'Yes' : 'No');
 
-    formDataToSend.append('agriculture_certificate', agricultureCertificate);
-    formDataToSend.append('agriculture_certificate_other', agricultureCertificate === 'other' ? agricultureOther : '');
-
-    formDataToSend.append('customer_affidavit', customerAffidavit);
-    formDataToSend.append('customer_affidavit_other', customerAffidavit === 'other' ? affidavitOther : '');
-
-    formDataToSend.append('payment_status', paymentStatus);
-    formDataToSend.append('payment_status_remark', paymentStatus === 'remarks' ? paymentRemarks : '');
 
     formDataToSend.append('rc_issued_at', rcIssued === 'yes' && rcIssueDate ? rcIssueDate.toISOString().split('T')[0] : '');
-    formDataToSend.append('rc_issue_no', rcIssued === 'no' ? rcNoText : '');
+
 
     formDataToSend.append('plate_issued_at', noPlateIssued === 'yes' && plateIssueDate ? plateIssueDate.toISOString().split('T')[0] : '');
-    formDataToSend.append('plate_issue_no', noPlateIssued === 'no' ? plateNoText : '');
+
 
     formDataToSend.append('relative_name', tractorOwner === 'no' ? ownerDetails.ownerName : '');
     formDataToSend.append('relative_father_name', tractorOwner === 'no' ? ownerDetails.ownerFatherName : '');
@@ -953,7 +904,7 @@ const Rcinternalpage = ({navigation, route}) => {
       disabled={!isEditMode || loading}
     >
       <LinearGradient
-        colors={['#7E5EA9', '#20AEBC']}
+        colors={['#176344', '#176344']}
         start={{x: 0, y: 0}}
         end={{x: 1, y: 0}}
         style={styles.radioOptionGradient}>
@@ -1095,7 +1046,7 @@ const Rcinternalpage = ({navigation, route}) => {
   return (
     <View style={{flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom}}>
       <LinearGradient
-        colors={['#7E5EA9', '#20AEBC']}
+        colors={['#102F26', '#102F26']}
         start={{x: 0, y: 0}}
         end={{x: 1, y: 0}}
         style={styles.header}>
@@ -1119,10 +1070,6 @@ const Rcinternalpage = ({navigation, route}) => {
             <Text style={styles.editModeText}>Edit Mode - Updating Form ID: {existingFormId}</Text>
           </View>
         )}
-
-        <View style={styles.photoSection}>
-          {renderImageBox(customerPhoto, setCustomerPhoto, 'Customer Photo', styles.photoSignatureBox)}
-        </View>
 
         <View style={styles.customerHeader}>
           <Text style={styles.customerName}>{formData.customerName || '—'}</Text>
@@ -1150,7 +1097,7 @@ const Rcinternalpage = ({navigation, route}) => {
             <Text style={styles.fieldLabel}>Customer Name</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1167,7 +1114,7 @@ const Rcinternalpage = ({navigation, route}) => {
             <Text style={styles.fieldLabel}>Parentage</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1184,7 +1131,7 @@ const Rcinternalpage = ({navigation, route}) => {
             <Text style={styles.fieldLabel}>Address</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1203,7 +1150,7 @@ const Rcinternalpage = ({navigation, route}) => {
             <Text style={styles.fieldLabel}>Mobile Number</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1221,7 +1168,7 @@ const Rcinternalpage = ({navigation, route}) => {
             <Text style={styles.fieldLabel}>Registration Number</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1234,91 +1181,11 @@ const Rcinternalpage = ({navigation, route}) => {
             </View>
           </View>
 
-          <View style={styles.radioSection}>
-            <View style={styles.radioGroup}>
-              <Text style={styles.radioLabel}>Agriculture Certificate:</Text>
-              <View style={styles.radioOptionsContainer}>
-                {renderRadioOption('yes', agricultureCertificate, 'Yes', () => setAgricultureCertificate('yes'))}
-                {renderRadioOption('no', agricultureCertificate, 'No', () => setAgricultureCertificate('no'))}
-                {renderRadioOption('other', agricultureCertificate, 'Other', () => setAgricultureCertificate('other'))}
-              </View>
-
-              {agricultureCertificate === 'other' && (
-                <View style={{marginTop: 8}}>
-                  <Text style={styles.fieldLabel}>Agriculture Certificate Details</Text>
-                  <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
-                    start={{x: 0, y: 0}}
-                    end={{x: 1, y: 0}}
-                    style={[styles.inputGradient, {marginTop: 4}]}>
-                    {renderInputField(
-                      agricultureOther,
-                      (text) => setAgricultureOther(text),
-                      'Enter agriculture certificate details'
-                    )}
-                  </LinearGradient>
-                </View>
-              )}
-            </View>
-
-            <View style={styles.radioGroup}>
-              <Text style={styles.radioLabel}>Customer Affidavit:</Text>
-              <View style={styles.radioOptionsContainer}>
-                {renderRadioOption('yes', customerAffidavit, 'Yes', () => setCustomerAffidavit('yes'))}
-                {renderRadioOption('no', customerAffidavit, 'No', () => setCustomerAffidavit('no'))}
-                {renderRadioOption('other', customerAffidavit, 'Other', () => setCustomerAffidavit('other'))}
-              </View>
-
-              {customerAffidavit === 'other' && (
-                <View style={{marginTop: 8}}>
-                  <Text style={styles.fieldLabel}>Customer Affidavit Details</Text>
-                  <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
-                    start={{x: 0, y: 0}}
-                    end={{x: 1, y: 0}}
-                    style={[styles.inputGradient, {marginTop: 4}]}>
-                    {renderInputField(
-                      affidavitOther,
-                      (text) => setAffidavitOther(text),
-                      'Enter customer affidavit details'
-                    )}
-                  </LinearGradient>
-                </View>
-              )}
-            </View>
-
-            <View style={styles.radioGroup}>
-              <Text style={styles.radioLabel}>Payment Status:</Text>
-              <View style={styles.radioOptionsContainer}>
-                {renderRadioOption('paid', paymentStatus, 'Paid', () => setPaymentStatus('paid'))}
-                {renderRadioOption('balance', paymentStatus, 'Balance', () => setPaymentStatus('balance'))}
-                {renderRadioOption('remarks', paymentStatus, 'Remarks', () => setPaymentStatus('remarks'))}
-              </View>
-
-              {paymentStatus === 'remarks' && (
-                <View style={{marginTop: 8}}>
-                  <Text style={styles.fieldLabel}>Payment Status Remarks</Text>
-                  <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
-                    start={{x: 0, y: 0}}
-                    end={{x: 1, y: 0}}
-                    style={[styles.inputGradient, {marginTop: 4}]}>
-                    {renderInputField(
-                      paymentRemarks,
-                      (text) => setPaymentRemarks(text),
-                      'Enter payment status remarks'
-                    )}
-                  </LinearGradient>
-                </View>
-              )}
-            </View>
-          </View>
-
           <View style={styles.singleRow}>
             <Text style={styles.fieldLabel}>Tractor Model</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1335,7 +1202,7 @@ const Rcinternalpage = ({navigation, route}) => {
             <Text style={styles.fieldLabel}>Date</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1360,7 +1227,7 @@ const Rcinternalpage = ({navigation, route}) => {
             <Text style={styles.fieldLabel}>Hypothecation</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1375,7 +1242,7 @@ const Rcinternalpage = ({navigation, route}) => {
                 <View style={{marginTop: 8}}>
                   <Text style={styles.fieldLabel}>Hypothecation Details</Text>
                   <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
+                    colors={['#CBD9D0', '#CBD9D0']}
                     start={{x: 0, y: 0}}
                     end={{x: 1, y: 0}}
                     style={styles.inputGradient}>
@@ -1394,7 +1261,7 @@ const Rcinternalpage = ({navigation, route}) => {
             <Text style={styles.fieldLabel}>Chassis Number</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1419,17 +1286,17 @@ const Rcinternalpage = ({navigation, route}) => {
           </View>
 
           <View style={styles.singleRow}>
-            <Text style={styles.fieldLabel}>PVC Card No.</Text>
+            <Text style={styles.fieldLabel}>RC PVC Card No.</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
                 {renderInputField(
                   formData.pvcCardNo,
                   (text) => handleInputChange('pvcCardNo', text),
-                  'PVC Card No.'
+                  'RC PVC Card No.'
                 )}
               </LinearGradient>
             </View>
@@ -1439,7 +1306,7 @@ const Rcinternalpage = ({navigation, route}) => {
             <Text style={styles.fieldLabel}>Engine Number</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1563,7 +1430,7 @@ const Rcinternalpage = ({navigation, route}) => {
                 disabled={!isEditMode || loading}
               >
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#176344', '#176344']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.radioOptionGradient}>
@@ -1592,7 +1459,7 @@ const Rcinternalpage = ({navigation, route}) => {
                 disabled={!isEditMode || loading}
               >
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#176344', '#176344']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.radioOptionGradient}>
@@ -1618,7 +1485,7 @@ const Rcinternalpage = ({navigation, route}) => {
                 <>
                   <Text style={styles.fieldLabel}>RC Issue Date</Text>
                   <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
+                    colors={['#CBD9D0', '#CBD9D0']}
                     start={{x: 0, y: 0}}
                     end={{x: 1, y: 0}}
                     style={styles.inputGradient}>
@@ -1637,27 +1504,12 @@ const Rcinternalpage = ({navigation, route}) => {
                     )}
                   </LinearGradient>
                 </>
-              ) : (
-                <>
-                  <Text style={styles.fieldLabel}>RC Not Issued Reason</Text>
-                  <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
-                    start={{x: 0, y: 0}}
-                    end={{x: 1, y: 0}}
-                    style={[styles.inputGradient, {marginTop: 4}]}>
-                    {renderInputField(
-                      rcNoText,
-                      (text) => setRcNoText(text),
-                      'Enter why RC was not issued'
-                    )}
-                  </LinearGradient>
-                </>
-              )}
+              ) : null}
             </View>
           </View>
 
           <View style={styles.radioGroup}>
-            <Text style={styles.radioLabel}>No. Plate Issued:</Text>
+            <Text style={styles.radioLabel}>Number Plate Issued:</Text>
             <View style={styles.radioOptionsContainer}>
               <TouchableOpacity
                 style={[
@@ -1668,7 +1520,7 @@ const Rcinternalpage = ({navigation, route}) => {
                 disabled={!isEditMode || loading}
               >
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#176344', '#176344']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.radioOptionGradient}>
@@ -1697,7 +1549,7 @@ const Rcinternalpage = ({navigation, route}) => {
                 disabled={!isEditMode || loading}
               >
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#176344', '#176344']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.radioOptionGradient}>
@@ -1723,7 +1575,7 @@ const Rcinternalpage = ({navigation, route}) => {
                 <>
                   <Text style={styles.fieldLabel}>Plate Issue Date</Text>
                   <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
+                    colors={['#CBD9D0', '#CBD9D0']}
                     start={{x: 0, y: 0}}
                     end={{x: 1, y: 0}}
                     style={styles.inputGradient}>
@@ -1742,27 +1594,12 @@ const Rcinternalpage = ({navigation, route}) => {
                     )}
                   </LinearGradient>
                 </>
-              ) : (
-                <>
-                  <Text style={styles.fieldLabel}>Plate Not Issued Reason</Text>
-                  <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
-                    start={{x: 0, y: 0}}
-                    end={{x: 1, y: 0}}
-                    style={[styles.inputGradient, {marginTop: 4}]}>
-                    {renderInputField(
-                      plateNoText,
-                      (text) => setPlateNoText(text),
-                      'Enter why plate was not issued'
-                    )}
-                  </LinearGradient>
-                </>
-              )}
+              ) : null}
             </View>
           </View>
 
           <View style={styles.radioGroup}>
-            <Text style={styles.radioLabel}>Are Tractor Owner:</Text>
+            <Text style={styles.radioLabel}>Are You Customer?</Text>
             <View style={styles.radioOptionsContainer}>
               <TouchableOpacity
                 style={[
@@ -1773,7 +1610,7 @@ const Rcinternalpage = ({navigation, route}) => {
                 disabled={!isEditMode || loading}
               >
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#176344', '#176344']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.radioOptionGradient}>
@@ -1802,7 +1639,7 @@ const Rcinternalpage = ({navigation, route}) => {
                 disabled={!isEditMode || loading}
               >
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#176344', '#176344']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.radioOptionGradient}>
@@ -1826,10 +1663,10 @@ const Rcinternalpage = ({navigation, route}) => {
             {tractorOwner === 'no' && (
               <View style={{marginTop: 8}}>
                 <View style={styles.singleRow}>
-                  <Text style={styles.fieldLabel}>Owner Name</Text>
+                  <Text style={styles.fieldLabel}>Responsible Person Name</Text>
                   <View style={styles.fullWidthContainer}>
                     <LinearGradient
-                      colors={['#7E5EA9', '#20AEBC']}
+                      colors={['#CBD9D0', '#CBD9D0']}
                       start={{x: 0, y: 0}}
                       end={{x: 1, y: 0}}
                       style={styles.inputGradient}>
@@ -1846,7 +1683,7 @@ const Rcinternalpage = ({navigation, route}) => {
                   <Text style={styles.fieldLabel}>Father's Name</Text>
                   <View style={styles.fullWidthContainer}>
                     <LinearGradient
-                      colors={['#7E5EA9', '#20AEBC']}
+                      colors={['#CBD9D0', '#CBD9D0']}
                       start={{x: 0, y: 0}}
                       end={{x: 1, y: 0}}
                       style={styles.inputGradient}>
@@ -1860,10 +1697,10 @@ const Rcinternalpage = ({navigation, route}) => {
                 </View>
 
                 <View style={styles.singleRow}>
-                  <Text style={styles.fieldLabel}>Owner Address</Text>
+                  <Text style={styles.fieldLabel}>Responsible Person Address</Text>
                   <View style={styles.fullWidthContainer}>
                     <LinearGradient
-                      colors={['#7E5EA9', '#20AEBC']}
+                      colors={['#CBD9D0', '#CBD9D0']}
                       start={{x: 0, y: 0}}
                       end={{x: 1, y: 0}}
                       style={styles.inputGradient}>
@@ -1880,7 +1717,7 @@ const Rcinternalpage = ({navigation, route}) => {
                   <Text style={styles.fieldLabel}>Owner Mobile Number</Text>
                   <View style={styles.fullWidthContainer}>
                     <LinearGradient
-                      colors={['#7E5EA9', '#20AEBC']}
+                      colors={['#CBD9D0', '#CBD9D0']}
                       start={{x: 0, y: 0}}
                       end={{x: 1, y: 0}}
                       style={styles.inputGradient}>
@@ -1898,7 +1735,7 @@ const Rcinternalpage = ({navigation, route}) => {
                   <Text style={styles.fieldLabel}>Relation with Owner</Text>
                   <View style={styles.fullWidthContainer}>
                     <LinearGradient
-                      colors={['#7E5EA9', '#20AEBC']}
+                      colors={['#CBD9D0', '#CBD9D0']}
                       start={{x: 0, y: 0}}
                       end={{x: 1, y: 0}}
                       style={styles.inputGradient}>
@@ -1913,7 +1750,7 @@ const Rcinternalpage = ({navigation, route}) => {
                       <View style={{marginTop: 8}}>
                         <Text style={styles.fieldLabel}>Relation Details</Text>
                         <LinearGradient
-                          colors={['#7E5EA9', '#20AEBC']}
+                          colors={['#CBD9D0', '#CBD9D0']}
                           start={{x: 0, y: 0}}
                           end={{x: 1, y: 0}}
                           style={styles.inputGradient}>
@@ -2080,13 +1917,13 @@ const Rcinternalpage = ({navigation, route}) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
+  container: {backgroundColor: '#F3F6F4', 
     paddingHorizontal: 15,
   },
-  header: {
+  header: {borderBottomWidth: 3, borderBottomColor: '#E6B94C', 
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
+    paddingVertical: 18,
     paddingHorizontal: 15,
   },
   backButton: {
@@ -2113,7 +1950,7 @@ const styles = StyleSheet.create({
   formNo: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#000',
+    color: '#17382A',
   },
   Date: {
     fontSize: 12,
@@ -2129,7 +1966,7 @@ const styles = StyleSheet.create({
   editModeText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#7E5EA9',
+    color: '#176344',
   },
   photoSection: {
     alignItems: 'center',
@@ -2151,7 +1988,7 @@ const styles = StyleSheet.create({
     borderColor: '#ccc'
   },
   changePhotoButton: { 
-    backgroundColor: '#7E5EA9', 
+    backgroundColor: '#176344', 
     padding: 8, 
     borderRadius: 6, 
     marginTop: 8,
@@ -2162,7 +1999,7 @@ const styles = StyleSheet.create({
     fontSize: 12 
   },
   addPhotoButton: { 
-    backgroundColor: '#20AEBC', 
+    backgroundColor: '#176344', 
     padding: 10, 
     borderRadius: 6, 
     marginTop: 8,
@@ -2178,7 +2015,7 @@ const styles = StyleSheet.create({
   },
   customerName: {
     fontSize: 20,
-    color: '#000',
+    color: '#17382A',
     fontWeight: 'bold',
   },
   customerId: {
@@ -2225,10 +2062,10 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   fieldLabel: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
     marginBottom: 5,
-    color: '#000',
+    color: '#17382A',
   },
   inputGradient: {
     borderRadius: 10,
@@ -2246,16 +2083,16 @@ const styles = StyleSheet.create({
     minHeight: 40,
   },
   readOnlyInput: {
-    color: '#666',
+    color: '#627568',
     backgroundColor: '#f5f5f5',
   },
   selectedModelText: {
     fontSize: 14,
-    color: '#000',
+    color: '#17382A',
   },
   placeholderText: {
     fontSize: 14,
-    color: '#666',
+    color: '#627568',
   },
   dropdownIcon: {
     marginLeft: 8,
@@ -2310,7 +2147,7 @@ const styles = StyleSheet.create({
   },
   modelItemText: {
     fontSize: 14,
-    color: '#333',
+    color: '#264A39',
   },
   scannerContainer: {
     flex: 1,
@@ -2352,10 +2189,10 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   radioLabel: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '500',
     marginBottom: 8,
-    color: '#000',
+    color: '#17382A',
   },
   radioOptionsContainer: {
     flexDirection: 'row',
@@ -2377,13 +2214,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   radioOptionInnerSelected: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
   },
   radioOptionSelected: {},
   radioOptionText: {
     fontSize: 12,
     fontWeight: '500',
-    color: '#000',
+    color: '#17382A',
   },
   radioOptionTextSelected: {
     color: '#fff',
@@ -2397,7 +2234,7 @@ const styles = StyleSheet.create({
   termsTitle: {
     fontSize: 14.5,
     fontWeight: '600',
-    color: '#000',
+    color: '#17382A',
     marginBottom: 10,
   },
   termsList: {
@@ -2405,7 +2242,7 @@ const styles = StyleSheet.create({
   },
   termItem: {
     fontSize: 12.5,
-    color: '#333',
+    color: '#264A39',
     marginBottom: 5,
     lineHeight: 16,
   },
@@ -2432,7 +2269,7 @@ const styles = StyleSheet.create({
   checkboxLabel: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#000',
+    color: '#17382A',
   },
   imageContainer: {
     marginBottom: 20,
@@ -2441,7 +2278,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
     marginBottom: 5,
-    color: '#000',
+    color: '#17382A',
   },
   photoSignatureBox: {
     // Used for customer photo
@@ -2450,10 +2287,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 10,
-    color: '#000',
+    color: '#17382A',
   },
   changeSignatureButton: { 
-    backgroundColor: '#7E5EA9', 
+    backgroundColor: '#176344', 
     padding: 10, 
     borderRadius: 6, 
     marginTop: 8,
@@ -2464,7 +2301,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold' 
   },
   addSignatureButton: { 
-    backgroundColor: '#20AEBC', 
+    backgroundColor: '#176344', 
     padding: 15, 
     borderRadius: 6, 
     borderWidth: 1,
@@ -2493,7 +2330,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   submitButton: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',
@@ -2529,7 +2366,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   homeButton: {
-    backgroundColor: '#20AEBC',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',

@@ -9,7 +9,6 @@ import {
   StatusBar,
   Alert
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -55,160 +54,63 @@ const Dashboard = ({navigation}) => {
   };
 
   const menuItems = [
-    {
-      id: '1',
-      title: 'Stock Management',
-      colors: ['#7E5EA9', '#20AEBC'],
-      navigation: 'Overview',
-    },
-    {
-      id: '3',
-      title: 'RC Delivery',
-      colors: ['#7E5EA9', '#20AEBC'],
-      navigation: 'Rcpage',
-    },
-    {
-      id: '4',
-      title: 'PDI Inspection',
-      colors: ['#AC62A1', '#EF8549'],
-      navigation: 'PDIPage',
-    },
-    {
-      id: '6',
-      title: 'Delivery Challan',
-      colors: ['#1AB3BB', '#324162'],
-      navigation: 'DeliveryChallan',
-    },
-    {
-      id: '7',
-      title: 'Form Status',
-      colors: ['#7E5EA9', '#20AEBC'],
-      navigation: 'Formstatus1',
-    },
-    {
-      id: '8',
-      title: 'Payment Management ',
-      colors: ['#AC62A1', '#20AEBC'],
-      navigation: 'Paymentmanagement',
-    },
-    {
-      id: '9',
-      title: 'Old Tractor Management ',
-      colors: ['#AC62A1', '#20AEBC'],
-      navigation: 'Oldtractormanagement',
-    },
+    {id:'rc', title:'RC Delivery', subtitle:'Registration certificate and number plate', icon:'badge', navigation:'Rcpage'},
+    {id:'dc', title:'Delivery Challan', subtitle:'Customer and branch delivery', icon:'local-shipping', navigation:'DeliveryChallan'},
+    {id:'pdi', title:'PDI Inspection', subtitle:'Vehicle inspection and handover', icon:'fact-check', navigation:'PDIPage'},
+    {id:'status', title:'Form Status', subtitle:'View and manage submitted forms', icon:'description', navigation:'Formstatus1'},
+    {id:'pay', title:'Payment Management', subtitle:'Customer payment records', icon:'account-balance-wallet', navigation:'Paymentmanagement'},
+    {id:'old', title:'Old Tractor Management', subtitle:'Previously owned tractor records', icon:'agriculture', navigation:'Oldtractormanagement'},
   ];
-
-  const renderMenuItem = ({item}) => (
-    <TouchableOpacity
-      onPress={() => navigation.navigate(item.navigation)}
-      style={styles.menuBox}>
-      <LinearGradient
-        colors={item.colors}
-        start={{x: 0, y: 0}}
-        end={{x: 1, y: 0}}
-        style={styles.menuGradient}>
-        <Text style={styles.menuText}>{item.title}</Text>
-      </LinearGradient>
-    </TouchableOpacity>
-  );
-
-  const keyExtractor = item => item.id;
-
-  return (
-    <View
-      style={[
-        styles.container,
-        {paddingTop: insets.top, paddingBottom: insets.bottom},
-      ]}>
-      <StatusBar backgroundColor="white" barStyle="dark-content" />
-      {/* Header with Linear Gradient */}
-      <LinearGradient
-        colors={['#7E5EA9', '#20AEBC']}
-        start={{x: 0, y: 0}}
-        end={{x: 1, y: 0}}
-        style={styles.header}>
-        <View style={styles.headerContent}>
-          {/* Left Side: Image */}
-
-          <TouchableOpacity onPress={() => navigation.navigate('Profile')}>
-            <Image
-              source={require('../Asset/Images/profilerc.jpg')}
-              style={styles.headerImage}
-            />
-          </TouchableOpacity>
-
-          {/* Center: Dashboard Text */}
-          <Text style={styles.headerText}>Dashboard</Text>
-
-          {/* Right Side: Icon */}
-          <TouchableOpacity style={styles.iconButton} onPress={handleLogout}>
-            <Icon name="logout" size={25} color="#fff" />
-          </TouchableOpacity>
+  const renderMenuItem = ({item, index}) => (
+    <View>
+      {index === 0 && <Text style={styles.groupHeading}>Delivery operations</Text>}
+      {index === 3 && <Text style={styles.groupHeading}>Management</Text>}
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={item.title}
+        activeOpacity={0.75} onPress={() => navigation.navigate(item.navigation)} style={styles.menuBox}>
+        <View style={styles.menuIcon}><Icon name={item.icon} size={25} color="#176344"/></View>
+        <View style={styles.menuDetails}>
+          <Text style={styles.menuText}>{item.title}</Text>
+          <Text style={styles.menuSubtitle}>{item.subtitle}</Text>
         </View>
-      </LinearGradient>
-
-      {/* FlatList for Menu Items */}
-      <FlatList
-        data={menuItems}
-        renderItem={renderMenuItem}
-        keyExtractor={keyExtractor}
-        contentContainerStyle={styles.menuContainer}
-        showsVerticalScrollIndicator={false}
-      />
+        <Icon name="chevron-right" size={24} color="#64766c"/>
+      </TouchableOpacity>
+    </View>
+  );
+  return (
+    <View style={[styles.container,{paddingTop:insets.top,paddingBottom:insets.bottom}]}>
+      <StatusBar backgroundColor="#102F26" barStyle="light-content"/>
+      <View style={styles.header}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Profile" onPress={()=>navigation.navigate('Profile')}>
+          <Image source={require('../Asset/Images/profilerc.jpg')} style={styles.headerImage}/>
+        </TouchableOpacity>
+        <View style={styles.headerTitleBlock}>
+          <Text numberOfLines={1} style={styles.companyName}>Makroo Motor Corporation</Text>
+          <Text style={styles.headerText}>Dashboard</Text>
+        </View>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Log out" style={styles.iconButton} onPress={handleLogout}>
+          <Icon name="logout" size={23} color="#fff"/>
+        </TouchableOpacity>
+      </View>
+      <FlatList data={menuItems} renderItem={renderMenuItem}
+        keyExtractor={item=>item.id} contentContainerStyle={styles.menuContainer}
+        showsVerticalScrollIndicator={false}/>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  header: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-  },
-  headerContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerImage: {
-    height: 45,
-    width: 45,
-    borderRadius: 35,
-  },
-  headerText: {
-    fontSize: 22,
-    color: '#fff',
-    flex: 1,
-    textAlign: 'center',
-    marginHorizontal: 10,
-    fontFamily: 'Inter_28pt-SemiBold',
-  },
-  iconButton: {
-    padding: 5,
-  },
-  menuContainer: {
-    padding: 20,
-  },
-  menuBox: {
-    width: '100%',
-    height: 60,
-    borderRadius: 10,
-    marginBottom: 15,
-    overflow: 'hidden',
-  },
-  menuGradient: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  menuText: {
-    color: '#fff',
-    fontSize: 16.5,
-    fontFamily: 'Inter_28pt-SemiBold',
-  },
+const styles=StyleSheet.create({
+  container:{flex:1,backgroundColor:'#F3F6F4'},
+  header:{backgroundColor:'#102F26',flexDirection:'row',alignItems:'center',paddingVertical:18,paddingHorizontal:18,gap:12,borderBottomWidth:3,borderBottomColor:'#E6B94C'},
+  headerImage:{height:44,width:44,borderRadius:12,borderColor:'#d5e2d8',borderWidth:1},
+  headerTitleBlock:{flex:1},
+  companyName:{fontSize:12,color:'#C6DAD0',fontWeight:'500'},
+  headerText:{fontSize:24,fontWeight:'700',color:'#FFFFFF',marginTop:2},
+  iconButton:{height:44,width:44,borderRadius:12,backgroundColor:'#23483B',alignItems:'center',justifyContent:'center'},
+  menuContainer:{padding:18,paddingBottom:28},
+  groupHeading:{fontSize:13,fontWeight:'700',color:'#526759',marginTop:16,marginBottom:12,letterSpacing:.35},
+  menuBox:{flexDirection:'row',alignItems:'center',gap:12,paddingHorizontal:15,paddingVertical:16,backgroundColor:'#FFFFFF',borderColor:'#DCE5DF',borderWidth:1,borderRadius:14,marginBottom:10,minHeight:84},
+  menuIcon:{height:48,width:48,borderRadius:12,backgroundColor:'#E6F0E9',alignItems:'center',justifyContent:'center'},
+  menuDetails:{flex:1},
+  menuText:{fontSize:16,fontWeight:'700',color:'#15372A'},
+  menuSubtitle:{fontSize:12,color:'#607166',marginTop:4,lineHeight:17},
 });
-
 export default Dashboard;

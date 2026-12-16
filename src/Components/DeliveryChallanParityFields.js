@@ -17,7 +17,7 @@ export default function DeliveryChallanParityFields({
           value={form[key] || ''}
           onChangeText={value => onChange(key, value)}
           placeholder={label}
-          placeholderTextColor="#777"
+          placeholderTextColor="#627568"
           keyboardType={keyboardType}
           maxLength={maxLength}
         />
@@ -112,14 +112,14 @@ export default function DeliveryChallanParityFields({
 }
 
 const styles = StyleSheet.create({
-  section: {marginTop: 12, marginBottom: 12},
-  heading: {fontSize: 17, fontWeight: '600', color: '#222', marginBottom: 10},
+  section: {marginTop: 12, marginBottom: 12, backgroundColor: '#FFFFFF', borderColor: '#DCE5DF', borderWidth: 1, borderRadius: 14, padding: 15},
+  heading: {fontSize: 17, fontWeight: '600', color: '#17382A', marginBottom: 10},
   field: {marginBottom: 12},
-  label: {fontSize: 13, fontWeight: '600', color: '#333', marginBottom: 5},
-  input: {minHeight: 46, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: '#9aafbb', borderRadius: 8, backgroundColor: '#fff', color: '#222'},
+  label: {fontSize: 13, fontWeight: '600', color: '#264A39', marginBottom: 5},
+  input: {minHeight: 46, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: '#CBD9D0', borderRadius: 8, backgroundColor: '#fff', color: '#17382A'},
   options: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},
-  choice: {borderWidth: 1, borderColor: '#9aafbb', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: '#fff'},
-  selected: {backgroundColor: '#147d86', borderColor: '#147d86'},
-  choiceText: {color: '#333'},
+  choice: {borderWidth: 1, borderColor: '#CBD9D0', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: '#fff'},
+  selected: {backgroundColor: '#176344', borderColor: '#176344'},
+  choiceText: {color: '#264A39'},
   selectedText: {color: '#fff', fontWeight: '600'},
 });

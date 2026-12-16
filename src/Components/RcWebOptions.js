@@ -43,7 +43,7 @@ export default function RcWebOptions({form,onChange,editable,userId,onLink,canLi
   };
   const input=(key,label,maxLength,locked=false)=>(
     <View style={styles.field}><Text style={styles.label}>{label}</Text>
-      {editable&&!locked?<TextInput style={styles.input} accessibilityLabel={label} value={form[key]||''} onChangeText={v=>onChange(key,v)} placeholder={label} placeholderTextColor="#777" maxLength={maxLength}/>:
+      {editable&&!locked?<TextInput style={styles.input} accessibilityLabel={label} value={form[key]||''} onChangeText={v=>onChange(key,v)} placeholder={label} placeholderTextColor="#627568" maxLength={maxLength}/>:
         <Text style={styles.input}>{form[key]||'Not provided'}</Text>}
     </View>
   );
@@ -57,11 +57,11 @@ export default function RcWebOptions({form,onChange,editable,userId,onLink,canLi
       <View style={styles.modal}>
         <Text style={styles.heading}>Approved Delivery Challans</Text>
         <TouchableOpacity disabled={choosing} onPress={()=>setOpen(false)} style={styles.input}><Text>Close</Text></TouchableOpacity>
-        <TextInput accessibilityLabel="Search approved challans" style={styles.input} value={query} onChangeText={setQuery} placeholder="Search customer, chassis or form no." placeholderTextColor="#777"/>
+        <TextInput accessibilityLabel="Search approved challans" style={styles.input} value={query} onChangeText={setQuery} placeholder="Search customer, chassis or form no." placeholderTextColor="#627568"/>
         {busy||choosing?<ActivityIndicator/>:error?<Text>{error}</Text>:
         <FlatList data={records.filter(r=>[r.customer_name,r.chassis_no,r.form_no].some(v=>String(v||'').toLowerCase().includes(query.toLowerCase())))} keyExtractor={r=>String(r.id)} ListEmptyComponent={<Text>No approved Delivery Challans found.</Text>} renderItem={({item})=><TouchableOpacity style={styles.input} onPress={()=>choose(item)}><Text style={styles.label}>{item.customer_name||'Customer'}</Text><Text>{item.chassis_no} · {item.form_no}</Text></TouchableOpacity>}/>}
       </View>
     </Modal>
   </View>;
 }
-const styles=StyleSheet.create({field:{marginBottom:12},label:{color:'#333',fontSize:14,fontWeight:'600',marginBottom:6},input:{borderWidth:1,borderColor:'#9aafbb',borderRadius:8,minHeight:46,padding:12,color:'#222',backgroundColor:'#fff',marginBottom:6},modal:{flex:1,padding:16,paddingTop:40,backgroundColor:'#fff'},heading:{fontSize:18,fontWeight:'600',color:'#222',marginBottom:12}});
+const styles=StyleSheet.create({field:{marginBottom:12},label:{color:'#264A39',fontSize:14,fontWeight:'600',marginBottom:6},input:{borderWidth:1,borderColor:'#CBD9D0',borderRadius:8,minHeight:46,padding:12,color:'#17382A',backgroundColor:'#fff',marginBottom:6},modal:{flex:1,padding:16,paddingTop:40,backgroundColor:'#fff'},heading:{fontSize:18,fontWeight:'600',color:'#17382A',marginBottom:12}});

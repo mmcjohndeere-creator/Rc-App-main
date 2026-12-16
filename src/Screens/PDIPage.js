@@ -872,16 +872,11 @@ const PDIpage = ({navigation, route}) => {
       'front_left_serial_no',
       'rear_right_serial_no',
       'rear_left_serial_no',
-      'battery_make',
+
       'battery_serial_no',
-      'tractor_starter_serial_no',
-      'fip_no',
-      'tractor_alternator_no',
-      'dealer_name',
-      'customer_name',
-      'customer_address',
+
       'customer_contact',
-      'pdi_done_by',
+
     ];
 
     for (const field of requiredFields) {
@@ -932,10 +927,7 @@ const PDIpage = ({navigation, route}) => {
 
     // Make images optional for updates, required for new forms
     if (!isEditMode) {
-      if (!customer_photo) {
-        Alert.alert('Validation Error', 'Please add customer photo');
-        return false;
-      }
+
 
       if (!customer_signature) {
         Alert.alert('Validation Error', 'Please add customer signature');
@@ -995,123 +987,34 @@ const PDIpage = ({navigation, route}) => {
       formData.rear_right_serial_no,
     );
     formDataToSend.append('rear_left_serial_no', formData.rear_left_serial_no);
-    formDataToSend.append('battery_make', formData.battery_make);
-    formDataToSend.append(
-      'battery_make_other',
-      formData.battery_make_other || '',
-    );
-    formDataToSend.append(
-      'battery_date',
-      formData.battery_date
-        ? formData.battery_date.toISOString().split('T')[0]
-        : '',
-    );
+
     formDataToSend.append('battery_serial_no', formData.battery_serial_no);
-    formDataToSend.append(
-      'tractor_starter_serial_no',
-      formData.tractor_starter_serial_no,
-    );
-    formDataToSend.append('fip_no', formData.fip_no);
-    formDataToSend.append(
-      'tractor_alternator_no',
-      formData.tractor_alternator_no,
-    );
+
 
     // Customer details
-    formDataToSend.append('dealer_name', formData.dealer_name);
-    formDataToSend.append('customer_name', formData.customer_name);
-    formDataToSend.append(
-      'customer_father_name',
-      formData.customer_father_name || '',
-    );
-    formDataToSend.append('customer_address', formData.customer_address);
+
     formDataToSend.append('customer_contact', formData.customer_contact);
-    formDataToSend.append('pdi_done_by', formData.pdi_done_by);
-    formDataToSend.append('remarks', formData.remarks || '');
+
 
     // Delivery-specific customer details
     formDataToSend.append(
       'delivery_customer_name',
-      formData.delivery_customer_name || '',
+      formData.delivery_status === 'Branch Delivery' ? '' : formData.delivery_customer_name || '',
     );
-    formDataToSend.append(
-      'delivery_customer_father_name',
-      formData.delivery_customer_father_name || '',
-    );
-    formDataToSend.append(
-      'delivery_customer_address',
-      formData.delivery_customer_address || '',
-    );
+
     formDataToSend.append(
       'delivery_customer_contact',
-      formData.delivery_customer_contact || '',
+      formData.delivery_status === 'Branch Delivery' ? '' : formData.delivery_customer_contact || '',
     );
-    formDataToSend.append('hypothecation', formData.hypothecation || '');
-    formDataToSend.append(
-      'hypothecation_other',
-      formData.hypothecation_other || '',
-    );
+
 
     // Radio button values (convert to 1/0 for API) - EXACT API FIELD NAMES
-    formDataToSend.append('lights_ok', radioValues.lights_ok);
-    formDataToSend.append('nuts_ok', radioValues.nuts_ok);
-    formDataToSend.append('hydraulic_oil', radioValues.hydraulic_oil);
-    formDataToSend.append('all_nuts_sealed', radioValues.all_nuts_sealed);
+
     formDataToSend.append('tractor_delivered', radioValues.tractor_delivered);
-    formDataToSend.append('engine_oil_level', radioValues.engine_oil_level);
-    formDataToSend.append('coolant_level', radioValues.coolant_level);
-    formDataToSend.append('brake_fluid_level', radioValues.brake_fluid_level);
-    formDataToSend.append('greasing_done', radioValues.greasing_done);
-    formDataToSend.append('paint_scratches', radioValues.paint_scratches);
-    formDataToSend.append('toolkit_available', radioValues.toolkit_available);
-    formDataToSend.append('owner_manual_given', radioValues.owner_manual_given);
-    formDataToSend.append(
-      'reflector_sticker_applied',
-      radioValues.reflector_sticker_applied,
-    );
-    formDataToSend.append('number_plate_fixed', radioValues.number_plate_fixed);
+
 
     // Remarks for "No" selections - EXACT API FIELD NAMES
-    formDataToSend.append('lights_no', formData.lights_no || '');
-    formDataToSend.append('nuts_no', formData.nuts_no || '');
-    formDataToSend.append(
-      'hydraulic_oil_half',
-      formData.hydraulic_oil_half || '',
-    );
-    formDataToSend.append(
-      'all_nuts_sealed_no',
-      formData.all_nuts_sealed_no || '',
-    );
-    formDataToSend.append(
-      'engine_oil_level_half',
-      formData.engine_oil_level_half || '',
-    );
-    formDataToSend.append('coolant_level_no', formData.coolant_level_no || '');
-    formDataToSend.append(
-      'brake_fluid_level_no',
-      formData.brake_fluid_level_no || '',
-    );
-    formDataToSend.append('greasing_done_no', formData.greasing_done_no || '');
-    formDataToSend.append(
-      'paint_scratches_no',
-      formData.paint_scratches_no || '',
-    );
-    formDataToSend.append(
-      'toolkit_available_no',
-      formData.toolkit_available_no || '',
-    );
-    formDataToSend.append(
-      'owner_manual_given_no',
-      formData.owner_manual_given_no || '',
-    );
-    formDataToSend.append(
-      'reflector_sticker_applied_no',
-      formData.reflector_sticker_applied_no || '',
-    );
-    formDataToSend.append(
-      'number_plate_fixed_no',
-      formData.number_plate_fixed_no || '',
-    );
+
 
     // Add delivery date if tractor is delivered
     if (radioValues.tractor_delivered === '1') {
@@ -1658,7 +1561,7 @@ const PDIpage = ({navigation, route}) => {
       style={{flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom}}>
       {/* Header */}
       <LinearGradient
-        colors={['#7E5EA9', '#20AEBC']}
+        colors={['#102F26', '#102F26']}
         start={{x: 0, y: 0}}
         end={{x: 1, y: 0}}
         style={styles.header}>
@@ -1669,6 +1572,7 @@ const PDIpage = ({navigation, route}) => {
 
       <ScrollView style={styles.container}>
         {/* Date and Form No */}
+        <Text style={styles.formNo}>Form No: {isEditMode ? (route.params?.formData?.form_no || "Existing record") : "Generated on save"}</Text>
         <Text style={styles.Date}>{new Date().toLocaleDateString()}</Text>
         {isEditMode && (
           <View style={styles.editModeContainer}>
@@ -1708,33 +1612,11 @@ const PDIpage = ({navigation, route}) => {
 
         {/* Form Fields */}
         <View style={styles.formContainer}>
-          <PdiWebOptions
-            section="checks"
-            form={formData}
-            onChange={handleInputChange}
-            setForm={setFormData}
-            editable={!loading}
-          />
-          <PdiWebOptions
-            section="photos"
-            form={formData}
-            onChange={handleInputChange}
-            setForm={setFormData}
-            editable={!loading}
-          />
-          <PdiWebOptions
-            section="delivery"
-            form={formData}
-            onChange={handleInputChange}
-            setForm={setFormData}
-            editable={!loading}
-          />
-
           {/* Inspector + Date */}
           <View style={styles.row}>
             <View style={styles.inputContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 <TextInput
                   style={styles.input}
@@ -1750,7 +1632,7 @@ const PDIpage = ({navigation, route}) => {
             </View>
             <View style={styles.inputContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 <View style={styles.inputWithIcon}>
                   <TouchableOpacity
@@ -1791,7 +1673,7 @@ const PDIpage = ({navigation, route}) => {
           <View style={styles.row}>
             <View style={styles.inputContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 <TouchableOpacity
                   style={styles.input}
@@ -1820,7 +1702,7 @@ const PDIpage = ({navigation, route}) => {
             </View>
             <View style={styles.inputContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 <View style={styles.inputWithIcon}>
                   <TextInput
@@ -1846,7 +1728,7 @@ const PDIpage = ({navigation, route}) => {
           <View style={styles.row}>
             <View style={styles.inputContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 <View style={styles.inputWithIcon}>
                   <TextInput
@@ -1869,103 +1751,6 @@ const PDIpage = ({navigation, route}) => {
             <View style={styles.inputContainer}></View>
           </View>
 
-          {/* Customer Details Heading */}
-          <View style={styles.sectionHeading}>
-            <Text style={styles.sectionHeadingText}>Customer Details:</Text>
-          </View>
-
-          {/* Dealer Name + Customer Name */}
-          <View style={styles.row}>
-            <View style={styles.inputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.input}
-                  value={formData.dealer_name}
-                  onChangeText={text => handleInputChange('dealer_name', text)}
-                  placeholder="Dealer Name"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                />
-              </LinearGradient>
-            </View>
-            <View style={styles.inputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.input}
-                  value={formData.customer_name}
-                  onChangeText={text =>
-                    handleInputChange('customer_name', text)
-                  }
-                  placeholder="Customer Name"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                />
-              </LinearGradient>
-            </View>
-          </View>
-
-          {/* Customer Father's Name */}
-          <View style={styles.row}>
-            <View style={styles.inputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.input}
-                  value={formData.customer_father_name}
-                  onChangeText={text =>
-                    handleInputChange('customer_father_name', text)
-                  }
-                  placeholder="Father's Name"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                />
-              </LinearGradient>
-            </View>
-          </View>
-
-          {/* Customer Address */}
-          <View style={styles.row}>
-            <View style={styles.inputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.input}
-                  value={formData.customer_address}
-                  onChangeText={text =>
-                    handleInputChange('customer_address', text)
-                  }
-                  placeholder="Customer Address"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-            <View style={styles.inputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.input}
-                  value={formData.customer_contact}
-                  onChangeText={text =>
-                    handleInputChange('customer_contact', text)
-                  }
-                  placeholder="Customer Contact"
-                  placeholderTextColor="#666"
-                  keyboardType="phone-pad"
-                  editable={!loading}
-                />
-              </LinearGradient>
-            </View>
-          </View>
-
           {/* Tyre Details Heading */}
           <View style={styles.sectionHeading}>
             <Text style={styles.sectionHeadingText}>Tire Details:</Text>
@@ -1975,7 +1760,7 @@ const PDIpage = ({navigation, route}) => {
           <View style={styles.row}>
             <View style={styles.inputContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 <TouchableOpacity
                   style={styles.input}
@@ -2006,7 +1791,7 @@ const PDIpage = ({navigation, route}) => {
             <View style={styles.row}>
               <View style={styles.inputContainer}>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#CBD9D0', '#CBD9D0']}
                   style={styles.inputGradient}>
                   <TextInput
                     style={styles.input}
@@ -2028,7 +1813,7 @@ const PDIpage = ({navigation, route}) => {
           <View style={styles.row}>
             <View style={styles.inputContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 <TextInput
                   style={styles.input}
@@ -2044,7 +1829,7 @@ const PDIpage = ({navigation, route}) => {
             </View>
             <View style={styles.inputContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 <TextInput
                   style={styles.input}
@@ -2064,7 +1849,7 @@ const PDIpage = ({navigation, route}) => {
           <View style={styles.row}>
             <View style={styles.inputContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 <TextInput
                   style={styles.input}
@@ -2080,7 +1865,7 @@ const PDIpage = ({navigation, route}) => {
             </View>
             <View style={styles.inputContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 <TextInput
                   style={styles.input}
@@ -2101,105 +1886,11 @@ const PDIpage = ({navigation, route}) => {
             <Text style={styles.sectionHeadingText}>Battery Details:</Text>
           </View>
 
-          {/* Select Battery Make */}
-          <View style={styles.row}>
-            <View style={styles.inputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TouchableOpacity
-                  style={styles.input}
-                  onPress={() => setShowBatteryDropdown(true)}
-                  disabled={loading}>
-                  <Text
-                    style={
-                      formData.battery_make
-                        ? styles.selectedModelText
-                        : styles.placeholderText
-                    }>
-                    {formData.battery_make || 'Select Battery Make'}
-                  </Text>
-                  <Icon
-                    name="keyboard-arrow-down"
-                    size={25}
-                    color="#666"
-                    style={styles.dropdownIcon}
-                  />
-                </TouchableOpacity>
-              </LinearGradient>
-            </View>
-            <View style={styles.inputContainer}></View>
-          </View>
-
-          {/* If "Other" selected for battery make, show TextInput */}
-          {formData.battery_make === 'Other' && (
-            <View style={styles.row}>
-              <View style={styles.inputContainer}>
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  style={styles.inputGradient}>
-                  <TextInput
-                    style={styles.input}
-                    value={formData.battery_make_other}
-                    onChangeText={text =>
-                      handleInputChange('battery_make_other', text)
-                    }
-                    placeholder="Enter Other Battery Make"
-                    placeholderTextColor="#666"
-                    editable={!loading}
-                  />
-                </LinearGradient>
-              </View>
-              <View style={styles.inputContainer}></View>
-            </View>
-          )}
-
-          {/* Battery Date */}
-          <View style={styles.row}>
-            <View style={styles.inputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <View style={styles.inputWithIcon}>
-                  <TouchableOpacity
-                    style={[styles.input, styles.inputWithIconField]}
-                    onPress={handleBatteryDateIconPress}
-                    disabled={loading}>
-                    <Text
-                      style={
-                        formData.battery_date
-                          ? styles.selectedModelText
-                          : styles.placeholderText
-                      }>
-                      {formData.battery_date
-                        ? formData.battery_date.toLocaleDateString()
-                        : 'Select Battery Date'}
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={handleBatteryDateIconPress}
-                    style={styles.iconButton}
-                    disabled={loading}>
-                    <Icon name="calendar-today" size={20} color="#666" />
-                  </TouchableOpacity>
-                </View>
-                {showBatteryDatePicker && (
-                  <DateTimePicker
-                    value={formData.battery_date || new Date()}
-                    mode="date"
-                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                    onChange={handleBatteryDateChange}
-                  />
-                )}
-              </LinearGradient>
-            </View>
-          </View>
-
           {/* Battery Serial No + Tractor Starter Serial No */}
           <View style={styles.row}>
             <View style={styles.inputContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 <View style={styles.inputWithIcon}>
                   <TextInput
@@ -2221,114 +1912,36 @@ const PDIpage = ({navigation, route}) => {
                 </View>
               </LinearGradient>
             </View>
-            <View style={styles.inputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <View style={styles.inputWithIcon}>
-                  <TextInput
-                    style={[styles.input, styles.inputWithIconField]}
-                    value={formData.tractor_starter_serial_no}
-                    onChangeText={text =>
-                      handleInputChange('tractor_starter_serial_no', text)
-                    }
-                    placeholder="Tractor Starter Serial No."
-                    placeholderTextColor="#666"
-                    editable={!loading}
-                  />
-                  <TouchableOpacity
-                    onPress={handleStarterScanPress}
-                    style={styles.iconButton}
-                    disabled={loading}>
-                    <Icon name="qr-code-scanner" size={20} color="#666" />
-                  </TouchableOpacity>
-                </View>
-              </LinearGradient>
-            </View>
           </View>
 
-          {/* FIP No + Tractor Alternator No */}
-          <View style={styles.row}>
-            <View style={styles.inputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <View style={styles.inputWithIcon}>
-                  <TextInput
-                    style={[styles.input, styles.inputWithIconField]}
-                    value={formData.fip_no}
-                    onChangeText={text => handleInputChange('fip_no', text)}
-                    placeholder="FIP No."
-                    placeholderTextColor="#666"
-                    editable={!loading}
-                  />
-                  <TouchableOpacity
-                    onPress={handleFipScanPress}
-                    style={styles.iconButton}
-                    disabled={loading}>
-                    <Icon name="qr-code-scanner" size={20} color="#666" />
-                  </TouchableOpacity>
-                </View>
-              </LinearGradient>
-            </View>
-            <View style={styles.inputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <View style={styles.inputWithIcon}>
-                  <TextInput
-                    style={[styles.input, styles.inputWithIconField]}
-                    value={formData.tractor_alternator_no}
-                    onChangeText={text =>
-                      handleInputChange('tractor_alternator_no', text)
-                    }
-                    placeholder="Tractor Alternator No."
-                    placeholderTextColor="#666"
-                    editable={!loading}
-                  />
-                  <TouchableOpacity
-                    onPress={handleAlternatorScanPress}
-                    style={styles.iconButton}
-                    disabled={loading}>
-                    <Icon name="qr-code-scanner" size={20} color="#666" />
-                  </TouchableOpacity>
-                </View>
-              </LinearGradient>
-            </View>
-          </View>
+          <PdiWebOptions
+            section="checks"
+            form={formData}
+            onChange={handleInputChange}
+            setForm={setFormData}
+            editable={!loading}
+          />
+          <PdiWebOptions
+            section="photos"
+            form={formData}
+            onChange={handleInputChange}
+            setForm={setFormData}
+            editable={!loading}
+          />
+          <PdiWebOptions
+            section="delivery"
+            form={formData}
+            onChange={(key,value) => {
+              if (key === 'delivery_customer_contact') {
+                setFormData(prev => ({...prev, delivery_customer_contact:value, customer_contact:value}));
+              } else {
+                handleInputChange(key,value);
+              }
+            }}
+            setForm={setFormData}
+            editable={!loading && !sendingCustomerOtp && !showCustomerOtpModal && !customerOtpVerified}
+          />
 
-          {/* PDI Done By + Remarks */}
-          <View style={styles.row}>
-            <View style={styles.inputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.input}
-                  value={formData.pdi_done_by}
-                  onChangeText={text => handleInputChange('pdi_done_by', text)}
-                  placeholder="PDI Done By"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                />
-              </LinearGradient>
-            </View>
-            <View style={styles.inputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.input}
-                  value={formData.remarks}
-                  onChangeText={text => handleInputChange('remarks', text)}
-                  placeholder="Remarks"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-          </View>
         </View>
 
         {/* Tractor Model Modal */}
@@ -2402,486 +2015,11 @@ const PDIpage = ({navigation, route}) => {
           </View>
         </Modal>
 
-        {/* Battery Make Modal */}
-        <Modal
-          visible={showBatteryDropdown}
-          transparent={true}
-          animationType="slide"
-          onRequestClose={() => setShowBatteryDropdown(false)}>
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Select Battery Make</Text>
-                <TouchableOpacity
-                  onPress={() => setShowBatteryDropdown(false)}
-                  style={styles.closeButton}>
-                  <Icon name="close" size={24} color="#000" />
-                </TouchableOpacity>
-              </View>
-              <FlatList
-                data={batteryMakes}
-                renderItem={renderBatteryItem}
-                keyExtractor={(item, index) => index.toString()}
-                style={styles.modelList}
-              />
-            </View>
-          </View>
-        </Modal>
-
-        {/* Hypothecation Modal */}
-        <Modal
-          visible={showHypothecationDropdown}
-          transparent={true}
-          animationType="slide"
-          onRequestClose={() => setShowHypothecationDropdown(false)}>
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Select Hypothecation</Text>
-                <TouchableOpacity
-                  onPress={() => setShowHypothecationDropdown(false)}
-                  style={styles.closeButton}>
-                  <Icon name="close" size={24} color="#000" />
-                </TouchableOpacity>
-              </View>
-              <FlatList
-                data={hypothecationOptions}
-                renderItem={renderHypothecationItem}
-                keyExtractor={(item, index) => index.toString()}
-                style={styles.modelList}
-              />
-            </View>
-          </View>
-        </Modal>
-
         {/* QR Scanner Modal */}
         {renderQRScanner()}
 
         {/* OTP Verification Modal */}
         {renderOtpModal()}
-
-        {/* Radio Sections */}
-        <View style={styles.radioSection}>
-          <Text style={styles.radioLabel}>Lights OK:</Text>
-          {renderYesNo('lights_ok')}
-          {radioValues.lights_ok === '0' && (
-            <View style={styles.remarkInputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.remarkInput}
-                  value={formData.lights_no}
-                  onChangeText={text => handleInputChange('lights_no', text)}
-                  placeholder="Remark for Lights OK ?"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Nuts OK:</Text>
-          {renderYesNo('nuts_ok')}
-          {radioValues.nuts_ok === '0' && (
-            <View style={styles.remarkInputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.remarkInput}
-                  value={formData.nuts_no}
-                  onChangeText={text => handleInputChange('nuts_no', text)}
-                  placeholder="Remark for Nuts OK ?"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Hydraulic Oil:</Text>
-          {renderFullHalf('hydraulic_oil')}
-          {radioValues.hydraulic_oil === '0' && (
-            <View style={styles.remarkInputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.remarkInput}
-                  value={formData.hydraulic_oil_half}
-                  onChangeText={text =>
-                    handleInputChange('hydraulic_oil_half', text)
-                  }
-                  placeholder="Remark for Hydraulic Oil ?"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>All Nuts Are Sealed:</Text>
-          {renderYesNo('all_nuts_sealed')}
-          {radioValues.all_nuts_sealed === '0' && (
-            <View style={styles.remarkInputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.remarkInput}
-                  value={formData.all_nuts_sealed_no}
-                  onChangeText={text =>
-                    handleInputChange('all_nuts_sealed_no', text)
-                  }
-                  placeholder="Remark for All Nuts Are Sealed ?"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Engine Oil Level:</Text>
-          {renderFullHalf('engine_oil_level')}
-          {radioValues.engine_oil_level === '0' && (
-            <View style={styles.remarkInputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.remarkInput}
-                  value={formData.engine_oil_level_half}
-                  onChangeText={text =>
-                    handleInputChange('engine_oil_level_half', text)
-                  }
-                  placeholder="Remark for Engine Oil Level ?"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Coolant Level:</Text>
-          {renderYesNo('coolant_level')}
-          {radioValues.coolant_level === '0' && (
-            <View style={styles.remarkInputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.remarkInput}
-                  value={formData.coolant_level_no}
-                  onChangeText={text =>
-                    handleInputChange('coolant_level_no', text)
-                  }
-                  placeholder="Remark for Coolant Level ?"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Brake Fluid Level:</Text>
-          {renderYesNo('brake_fluid_level')}
-          {radioValues.brake_fluid_level === '0' && (
-            <View style={styles.remarkInputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.remarkInput}
-                  value={formData.brake_fluid_level_no}
-                  onChangeText={text =>
-                    handleInputChange('brake_fluid_level_no', text)
-                  }
-                  placeholder="Remark for Brake Fluid Level ?"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Greasing Done</Text>
-          {renderYesNo('greasing_done')}
-          {radioValues.greasing_done === '0' && (
-            <View style={styles.remarkInputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.remarkInput}
-                  value={formData.greasing_done_no}
-                  onChangeText={text =>
-                    handleInputChange('greasing_done_no', text)
-                  }
-                  placeholder="Remark for Greasing Done ?"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Paint Scratches</Text>
-          {renderYesNo('paint_scratches')}
-          {radioValues.paint_scratches === '0' && (
-            <View style={styles.remarkInputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.remarkInput}
-                  value={formData.paint_scratches_no}
-                  onChangeText={text =>
-                    handleInputChange('paint_scratches_no', text)
-                  }
-                  placeholder="Remark for Paint Scratches ?"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Toolkit Available</Text>
-          {renderYesNo('toolkit_available')}
-          {radioValues.toolkit_available === '0' && (
-            <View style={styles.remarkInputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.remarkInput}
-                  value={formData.toolkit_available_no}
-                  onChangeText={text =>
-                    handleInputChange('toolkit_available_no', text)
-                  }
-                  placeholder="Remark for Toolkit Available ?"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Owner Manual Given</Text>
-          {renderYesNo('owner_manual_given')}
-          {radioValues.owner_manual_given === '0' && (
-            <View style={styles.remarkInputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.remarkInput}
-                  value={formData.owner_manual_given_no}
-                  onChangeText={text =>
-                    handleInputChange('owner_manual_given_no', text)
-                  }
-                  placeholder="Remark for Owner Manual Given ?"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Reflector Sticker Applied</Text>
-          {renderYesNo('reflector_sticker_applied')}
-          {radioValues.reflector_sticker_applied === '0' && (
-            <View style={styles.remarkInputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.remarkInput}
-                  value={formData.reflector_sticker_applied_no}
-                  onChangeText={text =>
-                    handleInputChange('reflector_sticker_applied_no', text)
-                  }
-                  placeholder="Remark for Reflector Sticker Applied ?"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Number Plate Fixed</Text>
-          {renderYesNo('number_plate_fixed')}
-          {radioValues.number_plate_fixed === '0' && (
-            <View style={styles.remarkInputContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.remarkInput}
-                  value={formData.number_plate_fixed_no}
-                  onChangeText={text =>
-                    handleInputChange('number_plate_fixed_no', text)
-                  }
-                  placeholder="Remark for Number Plate Fixed ?"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                  multiline
-                />
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Tractor Delivered:</Text>
-          {renderYesNo('tractor_delivered')}
-        </View>
-
-        {/* Delivery Customer Details */}
-        {radioValues.tractor_delivered === '1' && (
-          <View style={styles.sectionHeading}>
-            <Text style={styles.sectionHeadingText}>
-              Delivery Customer Details:
-            </Text>
-
-            {/* Delivery Customer Name + Father's Name */}
-            <View style={[styles.row, {marginTop: 8}]}>
-              <View style={styles.inputContainer}>
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  style={styles.inputGradient}>
-                  <TextInput
-                    style={styles.input}
-                    value={formData.delivery_customer_name}
-                    onChangeText={text =>
-                      handleInputChange('delivery_customer_name', text)
-                    }
-                    placeholder="Customer Name"
-                    placeholderTextColor="#666"
-                    editable={!loading}
-                  />
-                </LinearGradient>
-              </View>
-              <View style={styles.inputContainer}>
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  style={styles.inputGradient}>
-                  <TextInput
-                    style={styles.input}
-                    value={formData.delivery_customer_father_name}
-                    onChangeText={text =>
-                      handleInputChange('delivery_customer_father_name', text)
-                    }
-                    placeholder="Father's Name"
-                    placeholderTextColor="#666"
-                    editable={!loading}
-                  />
-                </LinearGradient>
-              </View>
-            </View>
-
-            {/* Delivery Address + Mobile */}
-            <View style={styles.row}>
-              <View style={styles.inputContainer}>
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  style={styles.inputGradient}>
-                  <TextInput
-                    style={styles.input}
-                    value={formData.delivery_customer_address}
-                    onChangeText={text =>
-                      handleInputChange('delivery_customer_address', text)
-                    }
-                    placeholder="Address"
-                    placeholderTextColor="#666"
-                    editable={!loading}
-                    multiline
-                  />
-                </LinearGradient>
-              </View>
-              <View style={styles.inputContainer}>
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  style={styles.inputGradient}>
-                  <TextInput
-                    style={styles.input}
-                    value={formData.delivery_customer_contact}
-                    onChangeText={text =>
-                      handleInputChange('delivery_customer_contact', text)
-                    }
-                    placeholder="Mobile Number"
-                    placeholderTextColor="#666"
-                    keyboardType="phone-pad"
-                    editable={!loading}
-                  />
-                </LinearGradient>
-              </View>
-            </View>
-
-            {/* Hypothecation dropdown + 'Other' input if selected */}
-            <View style={styles.row}>
-              <View style={styles.inputContainer}>
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  style={styles.inputGradient}>
-                  <TouchableOpacity
-                    style={styles.input}
-                    onPress={() => setShowHypothecationDropdown(true)}
-                    disabled={loading}>
-                    <Text
-                      style={
-                        formData.hypothecation
-                          ? styles.selectedModelText
-                          : styles.placeholderText
-                      }>
-                      {formData.hypothecation || 'Select Hypothecation'}
-                    </Text>
-                    <Icon
-                      name="keyboard-arrow-down"
-                      size={25}
-                      color="#666"
-                      style={styles.dropdownIcon}
-                    />
-                  </TouchableOpacity>
-                </LinearGradient>
-              </View>
-              <View style={styles.inputContainer}></View>
-            </View>
-
-            {formData.hypothecation === 'Other' && (
-              <View style={styles.row}>
-                <View style={styles.inputContainer}>
-                  <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
-                    style={styles.inputGradient}>
-                    <TextInput
-                      style={styles.input}
-                      value={formData.hypothecation_other}
-                      onChangeText={text =>
-                        handleInputChange('hypothecation_other', text)
-                      }
-                      placeholder="Enter Other Hypothecation"
-                      placeholderTextColor="#666"
-                      editable={!loading}
-                    />
-                  </LinearGradient>
-                </View>
-                <View style={styles.inputContainer}></View>
-              </View>
-            )}
-          </View>
-        )}
 
         {/* Terms and Conditions Section */}
         {radioValues.tractor_delivered === '1' && (
@@ -2955,30 +2093,12 @@ const PDIpage = ({navigation, route}) => {
           </View>
         )}
 
+        {(formData.delivery_status !== 'Customer Delivery' || formData.customer_contact !== formData.delivery_customer_contact) && <View style={{marginBottom: 16}}>
+          <Text style={styles.radioLabel}>Customer mobile number for OTP verification</Text>
+          <TextInput style={styles.input} value={formData.customer_contact} onChangeText={text=>handleInputChange('customer_contact',text)} keyboardType="phone-pad" placeholder="Customer mobile number" placeholderTextColor="#64748b" editable={!loading && !customerOtpVerified && !sendingCustomerOtp} />
+        </View>}
         {/* Photo & Signature */}
         <View style={styles.photoSignatureSection}>
-          {/* Customer Photo */}
-          <TouchableOpacity
-            style={styles.photoSignatureBox}
-            onPress={() => showImagePickerOptions(setCustomerPhoto)}
-            disabled={loading}>
-            {customer_photo ? (
-              <Image
-                source={{uri: customer_photo.uri}}
-                style={styles.previewImage}
-                resizeMode="contain"
-              />
-            ) : (
-              <>
-                <Icon name="photo-camera" size={35} color="#666" />
-                <Text style={styles.photoSignatureText}>Customer Photo</Text>
-                {isEditMode && (
-                  <Text style={styles.optionalText}>(Optional for update)</Text>
-                )}
-              </>
-            )}
-          </TouchableOpacity>
-
           {/* Customer Signature with Verify Button */}
           {renderSignatureBox(
             'customer',
@@ -3054,7 +2174,7 @@ const PDIpage = ({navigation, route}) => {
             }}
             disabled={loading}>
             <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
+              colors={['#176344', '#176344']}
               style={styles.radioOptionGradient}>
               <View
                 style={[
@@ -3094,7 +2214,7 @@ const PDIpage = ({navigation, route}) => {
             onPress={() => handleRadioChange(field, value)}
             disabled={loading}>
             <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
+              colors={['#176344', '#176344']}
               style={styles.radioOptionGradient}>
               <View
                 style={[
@@ -3120,8 +2240,8 @@ const PDIpage = ({navigation, route}) => {
 };
 
 const styles = StyleSheet.create({
-  container: {paddingHorizontal: 15},
-  header: {alignItems: 'center', paddingVertical: 10},
+  container: {backgroundColor: '#F3F6F4', paddingHorizontal: 15},
+  header: {borderBottomWidth: 3, borderBottomColor: '#E6B94C', alignItems: 'center', paddingVertical: 18},
   companyName: {
     fontSize: 16,
     color: 'white',
@@ -3131,7 +2251,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginVertical: 10,
     fontFamily: 'Inter_28pt-SemiBold',
-    color: '#000',
+    color: '#17382A',
   },
   Date: {
     fontSize: 12,
@@ -3150,7 +2270,7 @@ const styles = StyleSheet.create({
   editModeText: {
     fontSize: 12,
     fontFamily: 'Inter_28pt-SemiBold',
-    color: '#7E5EA9',
+    color: '#176344',
   },
   // OTP Status Styles
   otpStatusContainer: {
@@ -3164,7 +2284,7 @@ const styles = StyleSheet.create({
   otpStatusTitle: {
     fontSize: 14,
     fontFamily: 'Inter_28pt-SemiBold',
-    color: '#000',
+    color: '#17382A',
     marginBottom: 10,
     textAlign: 'center',
   },
@@ -3176,7 +2296,7 @@ const styles = StyleSheet.create({
   otpStatusLabel: {
     fontSize: 14,
     fontFamily: 'Inter_28pt-Medium',
-    color: '#000',
+    color: '#17382A',
     width: 100,
   },
   otpStatusBadge: {
@@ -3201,9 +2321,9 @@ const styles = StyleSheet.create({
     paddingLeft: 5,
   },
   sectionHeadingText: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
-    color: '#000',
+    color: '#17382A',
     fontFamily: 'Inter_28pt-SemiBold',
   },
   formContainer: {marginBottom: 15},
@@ -3225,12 +2345,12 @@ const styles = StyleSheet.create({
   },
   selectedModelText: {
     fontSize: 14,
-    color: '#000',
+    color: '#17382A',
     fontFamily: 'Inter_28pt-Medium',
   },
   placeholderText: {
     fontSize: 14,
-    color: '#666',
+    color: '#627568',
     fontFamily: 'Inter_28pt-Medium',
   },
   dropdownIcon: {marginLeft: 8},
@@ -3265,7 +2385,7 @@ const styles = StyleSheet.create({
   closeButton: {padding: 4},
   modelList: {maxHeight: 300},
   modelItem: {padding: 15, borderBottomWidth: 1, borderBottomColor: '#f0f0f0'},
-  modelItemText: {fontSize: 14, color: '#333', fontFamily: 'Inter_28pt-Medium'},
+  modelItemText: {fontSize: 14, color: '#264A39', fontFamily: 'Inter_28pt-Medium'},
   loadingContainer: {
     padding: 20,
     alignItems: 'center',
@@ -3273,7 +2393,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 10,
-    color: '#666',
+    color: '#627568',
     fontFamily: 'Inter_28pt-Medium',
   },
   emptyContainer: {
@@ -3282,7 +2402,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyText: {
-    color: '#666',
+    color: '#627568',
     fontStyle: 'italic',
     fontFamily: 'Inter_28pt-Medium',
   },
@@ -3334,19 +2454,19 @@ const styles = StyleSheet.create({
   otpInfoText: {
     fontSize: 14,
     fontFamily: 'Inter_28pt-Regular',
-    color: '#333',
+    color: '#264A39',
     marginBottom: 20,
     textAlign: 'center',
   },
   otpInput: {
     borderWidth: 1,
-    borderColor: '#7E5EA9',
+    borderColor: '#176344',
     borderRadius: 8,
     padding: 15,
     fontSize: 18,
     textAlign: 'center',
     fontFamily: 'Inter_28pt-Medium',
-    color: '#000',
+    color: '#17382A',
     marginBottom: 15,
     letterSpacing: 5,
   },
@@ -3356,7 +2476,7 @@ const styles = StyleSheet.create({
   },
   otpTimerText: {
     fontSize: 14,
-    color: '#666',
+    color: '#627568',
     fontFamily: 'Inter_28pt-Regular',
   },
   resendButton: {
@@ -3364,11 +2484,11 @@ const styles = StyleSheet.create({
   },
   resendButtonText: {
     fontSize: 14,
-    color: '#7E5EA9',
+    color: '#176344',
     fontFamily: 'Inter_28pt-Medium',
   },
   verifyButton: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 8,
     alignItems: 'center',
@@ -3403,7 +2523,7 @@ const styles = StyleSheet.create({
   },
   // Verify and Upload Signature Buttons
   verifySignatureButton: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
     padding: 10,
     borderRadius: 8,
     alignItems: 'center',
@@ -3415,7 +2535,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_28pt-Medium',
   },
   uploadSignatureButton: {
-    backgroundColor: '#20AEBC',
+    backgroundColor: '#176344',
     padding: 10,
     borderRadius: 8,
     alignItems: 'center',
@@ -3428,9 +2548,9 @@ const styles = StyleSheet.create({
   },
   radioSection: {marginBottom: 15},
   radioLabel: {
-    fontSize: 12,
+    fontSize: 15,
     marginBottom: 6,
-    color: '#000',
+    color: '#17382A',
     fontFamily: 'Inter_28pt-Medium',
     marginTop: 0,
   },
@@ -3443,10 +2563,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     alignItems: 'center',
   },
-  radioOptionInnerSelected: {backgroundColor: '#7E5EA9'},
+  radioOptionInnerSelected: {backgroundColor: '#176344'},
   radioOptionText: {
     fontSize: 12,
-    color: '#000',
+    color: '#17382A',
     fontFamily: 'Inter_28pt-Medium',
   },
   radioOptionTextSelected: {color: '#fff'},
@@ -3471,7 +2591,7 @@ const styles = StyleSheet.create({
   termsTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#000',
+    color: '#17382A',
     marginBottom: 10,
     fontFamily: 'Inter_28pt-SemiBold',
   },
@@ -3480,7 +2600,7 @@ const styles = StyleSheet.create({
   },
   termItem: {
     fontSize: 12,
-    color: '#333',
+    color: '#264A39',
     marginBottom: 8,
     lineHeight: 16,
     fontFamily: 'Inter_28pt-Medium',
@@ -3488,14 +2608,14 @@ const styles = StyleSheet.create({
   declarationTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#000',
+    color: '#17382A',
     marginTop: 10,
     marginBottom: 8,
     fontFamily: 'Inter_28pt-SemiBold',
   },
   declarationText: {
     fontSize: 12,
-    color: '#333',
+    color: '#264A39',
     lineHeight: 16,
     marginBottom: 15,
     fontFamily: 'Inter_28pt-Medium',
@@ -3522,7 +2642,7 @@ const styles = StyleSheet.create({
   },
   checkboxLabel: {
     fontSize: 14,
-    color: '#000',
+    color: '#17382A',
     fontFamily: 'Inter_28pt-Medium',
   },
   photoSignatureSection: {marginTop: 20},
@@ -3556,7 +2676,7 @@ const styles = StyleSheet.create({
   },
   optionalText: {
     fontSize: 10,
-    color: '#666',
+    color: '#627568',
     fontStyle: 'italic',
     marginTop: 2,
     fontFamily: 'Inter_28pt-Medium',
@@ -3568,7 +2688,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {marginTop: 20},
   submitButton: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',
@@ -3580,7 +2700,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_28pt-SemiBold',
   },
   homeButton: {
-    backgroundColor: '#20AEBC',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',

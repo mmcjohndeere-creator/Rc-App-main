@@ -156,7 +156,7 @@ const Pdiformscreen = ({ navigation }) => {
     return (
       <View style={[styles.loadingContainer, { paddingTop: insets.top }]}>
         <LinearGradient
-          colors={['#7E5EA9', '#20AEBC']}
+          colors={['#102F26', '#176344']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={styles.header}>
@@ -179,7 +179,7 @@ const Pdiformscreen = ({ navigation }) => {
   return (
     <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
       <LinearGradient
-        colors={['#7E5EA9', '#20AEBC']}
+        colors={['#102F26', '#176344']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={styles.header}>
@@ -199,7 +199,7 @@ const Pdiformscreen = ({ navigation }) => {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={['#7E5EA9']}
+            colors={['#102F26']}
             tintColor="#7E5EA9"
           />
         }
@@ -341,7 +341,7 @@ const Pdiformscreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#F3F6F4',
   },
   scrollContent: {
     flexGrow: 1,
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#F3F6F4',
   },
   loader: {
     flex: 1,
@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
     borderLeftWidth: 4,
-    borderLeftColor: '#20AEBC',
+    borderLeftColor: '#176344',
   },
   formHeader: {
     flexDirection: 'row',
@@ -499,7 +499,7 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 12,
-    color: '#20AEBC',
+    color: '#176344',
   },
   footerRight: {
     flexDirection: 'row',
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
     marginTop: 15,
     paddingHorizontal: 20,
     paddingVertical: 10,
-    backgroundColor: '#20AEBC',
+    backgroundColor: '#176344',
     borderRadius: 6,
   },
   clearSearchText: {
@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
     marginTop: 15,
     paddingHorizontal: 20,
     paddingVertical: 10,
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#102F26',
     borderRadius: 6,
   },
   refreshActionText: {

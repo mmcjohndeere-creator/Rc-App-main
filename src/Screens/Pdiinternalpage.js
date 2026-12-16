@@ -706,16 +706,10 @@ const Pdiinternalpage = ({navigation, route}) => {
       'front_left_serial_no',
       'rear_right_serial_no',
       'rear_left_serial_no',
-      'battery_make',
+
       'battery_serial_no',
-      'tractor_starter_serial_no',
-      'fip_no',
-      'tractor_alternator_no',
-      'dealer_name',
-      'customer_name',
-      'customer_address',
-      'customer_contact',
-      'pdi_done_by',
+
+
     ];
 
     for (const field of requiredFields) {
@@ -735,10 +729,7 @@ const Pdiinternalpage = ({navigation, route}) => {
     }
 
     // Check images
-    if (!customerPhoto) {
-      Alert.alert('Validation Error', 'Please add Customer Photo');
-      return false;
-    }
+
     if (!customerSignature) {
       Alert.alert('Validation Error', 'Please add Customer Signature');
       return false;
@@ -788,123 +779,34 @@ const Pdiinternalpage = ({navigation, route}) => {
       formData.rear_right_serial_no,
     );
     formDataToSend.append('rear_left_serial_no', formData.rear_left_serial_no);
-    formDataToSend.append('battery_make', formData.battery_make);
-    formDataToSend.append(
-      'battery_make_other',
-      formData.battery_make_other || '',
-    );
-    formDataToSend.append(
-      'battery_date',
-      formData.battery_date
-        ? formData.battery_date.toISOString().split('T')[0]
-        : '',
-    );
+
     formDataToSend.append('battery_serial_no', formData.battery_serial_no);
-    formDataToSend.append(
-      'tractor_starter_serial_no',
-      formData.tractor_starter_serial_no,
-    );
-    formDataToSend.append('fip_no', formData.fip_no);
-    formDataToSend.append(
-      'tractor_alternator_no',
-      formData.tractor_alternator_no,
-    );
+
 
     // Customer details
-    formDataToSend.append('dealer_name', formData.dealer_name);
-    formDataToSend.append('customer_name', formData.customer_name);
-    formDataToSend.append(
-      'customer_father_name',
-      formData.customer_father_name || '',
-    );
-    formDataToSend.append('customer_address', formData.customer_address);
+
     formDataToSend.append('customer_contact', formData.customer_contact);
-    formDataToSend.append('pdi_done_by', formData.pdi_done_by);
-    formDataToSend.append('remarks', formData.remarks || '');
+
 
     // Delivery-specific customer details
     formDataToSend.append(
       'delivery_customer_name',
-      formData.delivery_customer_name || '',
+      formData.delivery_status === 'Branch Delivery' ? '' : formData.delivery_customer_name || '',
     );
-    formDataToSend.append(
-      'delivery_customer_father_name',
-      formData.delivery_customer_father_name || '',
-    );
-    formDataToSend.append(
-      'delivery_customer_address',
-      formData.delivery_customer_address || '',
-    );
+
     formDataToSend.append(
       'delivery_customer_contact',
-      formData.delivery_customer_contact || '',
+      formData.delivery_status === 'Branch Delivery' ? '' : formData.delivery_customer_contact || '',
     );
-    formDataToSend.append('hypothecation', formData.hypothecation || '');
-    formDataToSend.append(
-      'hypothecation_other',
-      formData.hypothecation_other || '',
-    );
+
 
     // Radio button values
-    formDataToSend.append('lights_ok', radioValues.lights_ok);
-    formDataToSend.append('nuts_ok', radioValues.nuts_ok);
-    formDataToSend.append('hydraulic_oil', radioValues.hydraulic_oil);
-    formDataToSend.append('all_nuts_sealed', radioValues.all_nuts_sealed);
+
     formDataToSend.append('tractor_delivered', radioValues.tractor_delivered);
-    formDataToSend.append('engine_oil_level', radioValues.engine_oil_level);
-    formDataToSend.append('coolant_level', radioValues.coolant_level);
-    formDataToSend.append('brake_fluid_level', radioValues.brake_fluid_level);
-    formDataToSend.append('greasing_done', radioValues.greasing_done);
-    formDataToSend.append('paint_scratches', radioValues.paint_scratches);
-    formDataToSend.append('toolkit_available', radioValues.toolkit_available);
-    formDataToSend.append('owner_manual_given', radioValues.owner_manual_given);
-    formDataToSend.append(
-      'reflector_sticker_applied',
-      radioValues.reflector_sticker_applied,
-    );
-    formDataToSend.append('number_plate_fixed', radioValues.number_plate_fixed);
+
 
     // Remarks for "No" selections
-    formDataToSend.append('lights_no', formData.lights_no || '');
-    formDataToSend.append('nuts_no', formData.nuts_no || '');
-    formDataToSend.append(
-      'hydraulic_oil_half',
-      formData.hydraulic_oil_half || '',
-    );
-    formDataToSend.append(
-      'all_nuts_sealed_no',
-      formData.all_nuts_sealed_no || '',
-    );
-    formDataToSend.append(
-      'engine_oil_level_half',
-      formData.engine_oil_level_half || '',
-    );
-    formDataToSend.append('coolant_level_no', formData.coolant_level_no || '');
-    formDataToSend.append(
-      'brake_fluid_level_no',
-      formData.brake_fluid_level_no || '',
-    );
-    formDataToSend.append('greasing_done_no', formData.greasing_done_no || '');
-    formDataToSend.append(
-      'paint_scratches_no',
-      formData.paint_scratches_no || '',
-    );
-    formDataToSend.append(
-      'toolkit_available_no',
-      formData.toolkit_available_no || '',
-    );
-    formDataToSend.append(
-      'owner_manual_given_no',
-      formData.owner_manual_given_no || '',
-    );
-    formDataToSend.append(
-      'reflector_sticker_applied_no',
-      formData.reflector_sticker_applied_no || '',
-    );
-    formDataToSend.append(
-      'number_plate_fixed_no',
-      formData.number_plate_fixed_no || '',
-    );
+
 
     // Add delivery date if tractor is delivered
     if (radioValues.tractor_delivered === '1') {
@@ -1191,7 +1093,7 @@ const Pdiinternalpage = ({navigation, route}) => {
       onPress={() => isEditMode && handleRadioChange(field, value)}
       disabled={!isEditMode || loading}>
       <LinearGradient
-        colors={['#7E5EA9', '#20AEBC']}
+        colors={['#176344', '#176344']}
         style={styles.radioOptionGradient}>
         <View
           style={[
@@ -1389,7 +1291,7 @@ const Pdiinternalpage = ({navigation, route}) => {
     <View
       style={{flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom}}>
       <LinearGradient
-        colors={['#7E5EA9', '#20AEBC']}
+        colors={['#102F26', '#102F26']}
         start={{x: 0, y: 0}}
         end={{x: 1, y: 0}}
         style={styles.header}>
@@ -1417,18 +1319,9 @@ const Pdiinternalpage = ({navigation, route}) => {
           </View>
         )}
 
-        <View style={styles.photoSection}>
-          {renderImageBox(
-            customerPhoto,
-            setCustomerPhoto,
-            'Customer Photo',
-            styles.photoSignatureBox,
-          )}
-        </View>
-
         <View style={styles.customerHeader}>
           <Text style={styles.customerName}>
-            {formData.customer_name || '—'}
+            {(formData.delivery_status === 'Branch Delivery' ? formData.branch_person : formData.delivery_customer_name) || formData.customer_name || '—'}
           </Text>
           <Text
             style={[
@@ -1449,34 +1342,12 @@ const Pdiinternalpage = ({navigation, route}) => {
 
         {/* Form Fields */}
         <View style={styles.formContainer}>
-          <PdiWebOptions
-            section="checks"
-            form={formData}
-            onChange={handleInputChange}
-            setForm={setFormData}
-            editable={isEditMode && !loading}
-          />
-          <PdiWebOptions
-            section="photos"
-            form={formData}
-            onChange={handleInputChange}
-            setForm={setFormData}
-            editable={isEditMode && !loading}
-          />
-          <PdiWebOptions
-            section="delivery"
-            form={formData}
-            onChange={handleInputChange}
-            setForm={setFormData}
-            editable={isEditMode && !loading}
-          />
-
           {/* Inspector Name */}
           <View style={styles.singleRow}>
             <Text style={styles.fieldLabel}>Inspector Name</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 {renderInputField(
                   formData.inspector_name,
@@ -1492,7 +1363,7 @@ const Pdiinternalpage = ({navigation, route}) => {
             <Text style={styles.fieldLabel}>Select Date</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 {renderDateField(
                   formData.select_date,
@@ -1516,7 +1387,7 @@ const Pdiinternalpage = ({navigation, route}) => {
             <Text style={styles.fieldLabel}>Tractor Model</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 {renderDropdownField(
                   formData.tractor_model,
@@ -1532,7 +1403,7 @@ const Pdiinternalpage = ({navigation, route}) => {
             <Text style={styles.fieldLabel}>Chassis Number</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 <View style={[styles.input, styles.inputWithIconField]}>
                   {renderInputField(
@@ -1558,7 +1429,7 @@ const Pdiinternalpage = ({navigation, route}) => {
             <Text style={styles.fieldLabel}>Engine Number</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 <View style={[styles.input, styles.inputWithIconField]}>
                   {renderInputField(
@@ -1579,90 +1450,6 @@ const Pdiinternalpage = ({navigation, route}) => {
             </View>
           </View>
 
-          {/* Customer Details Section */}
-          <Text style={styles.sectionHeading}>Customer Details</Text>
-
-          {/* Dealer Name */}
-          <View style={styles.singleRow}>
-            <Text style={styles.fieldLabel}>Dealer Name</Text>
-            <View style={styles.fullWidthContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.dealer_name,
-                  text => handleInputChange('dealer_name', text),
-                  'Enter dealer name',
-                )}
-              </LinearGradient>
-            </View>
-          </View>
-
-          {/* Customer Name */}
-          <View style={styles.singleRow}>
-            <Text style={styles.fieldLabel}>Customer Name</Text>
-            <View style={styles.fullWidthContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.customer_name,
-                  text => handleInputChange('customer_name', text),
-                  'Enter customer name',
-                )}
-              </LinearGradient>
-            </View>
-          </View>
-
-          {/* Customer Father Name */}
-          <View style={styles.singleRow}>
-            <Text style={styles.fieldLabel}>Father's Name</Text>
-            <View style={styles.fullWidthContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.customer_father_name,
-                  text => handleInputChange('customer_father_name', text),
-                  "Enter father's name",
-                )}
-              </LinearGradient>
-            </View>
-          </View>
-
-          {/* Customer Address */}
-          <View style={styles.singleRow}>
-            <Text style={styles.fieldLabel}>Customer Address</Text>
-            <View style={styles.fullWidthContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.customer_address,
-                  text => handleInputChange('customer_address', text),
-                  'Enter customer address',
-                )}
-              </LinearGradient>
-            </View>
-          </View>
-
-          {/* Customer Contact */}
-          <View style={styles.singleRow}>
-            <Text style={styles.fieldLabel}>Customer Contact</Text>
-            <View style={styles.fullWidthContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.customer_contact,
-                  text => handleInputChange('customer_contact', text),
-                  'Enter customer contact',
-                  'phone-pad',
-                )}
-              </LinearGradient>
-            </View>
-          </View>
-
           {/* Tire Details Section */}
           <Text style={styles.sectionHeading}>Tire Details</Text>
 
@@ -1671,7 +1458,7 @@ const Pdiinternalpage = ({navigation, route}) => {
             <Text style={styles.fieldLabel}>Tire Make</Text>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 {renderDropdownField(
                   formData.tire_make,
@@ -1688,7 +1475,7 @@ const Pdiinternalpage = ({navigation, route}) => {
               <Text style={styles.fieldLabel}>Other Tire Make</Text>
               <View style={styles.fullWidthContainer}>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#CBD9D0', '#CBD9D0']}
                   style={styles.inputGradient}>
                   {renderInputField(
                     formData.tire_make_other,
@@ -1705,7 +1492,7 @@ const Pdiinternalpage = ({navigation, route}) => {
             <View style={styles.halfWidthContainer}>
               <Text style={styles.fieldLabel}>Front Right Serial</Text>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 {renderInputField(
                   formData.front_right_serial_no,
@@ -1717,7 +1504,7 @@ const Pdiinternalpage = ({navigation, route}) => {
             <View style={styles.halfWidthContainer}>
               <Text style={styles.fieldLabel}>Front Left Serial</Text>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 {renderInputField(
                   formData.front_left_serial_no,
@@ -1732,7 +1519,7 @@ const Pdiinternalpage = ({navigation, route}) => {
             <View style={styles.halfWidthContainer}>
               <Text style={styles.fieldLabel}>Rear Right Serial</Text>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 {renderInputField(
                   formData.rear_right_serial_no,
@@ -1744,7 +1531,7 @@ const Pdiinternalpage = ({navigation, route}) => {
             <View style={styles.halfWidthContainer}>
               <Text style={styles.fieldLabel}>Rear Left Serial</Text>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 {renderInputField(
                   formData.rear_left_serial_no,
@@ -1758,70 +1545,12 @@ const Pdiinternalpage = ({navigation, route}) => {
           {/* Battery Details Section */}
           <Text style={styles.sectionHeading}>Battery Details</Text>
 
-          {/* Battery Make */}
-          <View style={styles.singleRow}>
-            <Text style={styles.fieldLabel}>Battery Make</Text>
-            <View style={styles.fullWidthContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderDropdownField(
-                  formData.battery_make,
-                  () => setShowBatteryDropdown(true),
-                  'Select battery make',
-                )}
-              </LinearGradient>
-            </View>
-          </View>
-
-          {/* Other Battery Make */}
-          {formData.battery_make === 'Other' && (
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>Other Battery Make</Text>
-              <View style={styles.fullWidthContainer}>
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  style={styles.inputGradient}>
-                  {renderInputField(
-                    formData.battery_make_other,
-                    text => handleInputChange('battery_make_other', text),
-                    'Enter other battery make',
-                  )}
-                </LinearGradient>
-              </View>
-            </View>
-          )}
-
-          {/* Battery Date */}
-          <View style={styles.singleRow}>
-            <Text style={styles.fieldLabel}>Battery Date</Text>
-            <View style={styles.fullWidthContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderDateField(
-                  formData.battery_date,
-                  () => setShowBatteryDatePicker(true),
-                  'Select battery date',
-                )}
-                {showBatteryDatePicker && isEditMode && (
-                  <DateTimePicker
-                    value={formData.battery_date || new Date()}
-                    mode="date"
-                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                    onChange={handleBatteryDateChange}
-                  />
-                )}
-              </LinearGradient>
-            </View>
-          </View>
-
           {/* Battery and Starter Serial Numbers */}
           <View style={styles.row}>
             <View style={styles.halfWidthContainer}>
               <Text style={styles.fieldLabel}>Battery Serial</Text>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 style={styles.inputGradient}>
                 <View style={[styles.input, styles.inputWithIconField]}>
                   {renderInputField(
@@ -1840,444 +1569,31 @@ const Pdiinternalpage = ({navigation, route}) => {
                 </View>
               </LinearGradient>
             </View>
-            <View style={styles.halfWidthContainer}>
-              <Text style={styles.fieldLabel}>Starter Serial</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <View style={[styles.input, styles.inputWithIconField]}>
-                  {renderInputField(
-                    formData.tractor_starter_serial_no,
-                    text =>
-                      handleInputChange('tractor_starter_serial_no', text),
-                    'Starter serial',
-                  )}
-                  {isEditMode && (
-                    <TouchableOpacity
-                      onPress={() => handleQRScanPress('starter')}
-                      style={styles.iconButton}
-                      disabled={loading}>
-                      <Icon name="qr-code-scanner" size={20} color="#666" />
-                    </TouchableOpacity>
-                  )}
-                </View>
-              </LinearGradient>
-            </View>
           </View>
 
-          {/* FIP and Alternator Numbers */}
-          <View style={styles.row}>
-            <View style={styles.halfWidthContainer}>
-              <Text style={styles.fieldLabel}>FIP Number</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <View style={[styles.input, styles.inputWithIconField]}>
-                  {renderInputField(
-                    formData.fip_no,
-                    text => handleInputChange('fip_no', text),
-                    'FIP number',
-                  )}
-                  {isEditMode && (
-                    <TouchableOpacity
-                      onPress={() => handleQRScanPress('fip')}
-                      style={styles.iconButton}
-                      disabled={loading}>
-                      <Icon name="qr-code-scanner" size={20} color="#666" />
-                    </TouchableOpacity>
-                  )}
-                </View>
-              </LinearGradient>
-            </View>
-            <View style={styles.halfWidthContainer}>
-              <Text style={styles.fieldLabel}>Alternator Number</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                <View style={[styles.input, styles.inputWithIconField]}>
-                  {renderInputField(
-                    formData.tractor_alternator_no,
-                    text => handleInputChange('tractor_alternator_no', text),
-                    'Alternator number',
-                  )}
-                  {isEditMode && (
-                    <TouchableOpacity
-                      onPress={() => handleQRScanPress('alternator')}
-                      style={styles.iconButton}
-                      disabled={loading}>
-                      <Icon name="qr-code-scanner" size={20} color="#666" />
-                    </TouchableOpacity>
-                  )}
-                </View>
-              </LinearGradient>
-            </View>
-          </View>
+          <PdiWebOptions
+            section="checks"
+            form={formData}
+            onChange={handleInputChange}
+            setForm={setFormData}
+            editable={isEditMode && !loading}
+          />
+          <PdiWebOptions
+            section="photos"
+            form={formData}
+            onChange={handleInputChange}
+            setForm={setFormData}
+            editable={isEditMode && !loading}
+          />
+          <PdiWebOptions
+            section="delivery"
+            form={formData}
+            onChange={handleInputChange}
+            setForm={setFormData}
+            editable={isEditMode && !loading}
+          />
 
-          {/* PDI Done By and Remarks */}
-          <View style={styles.row}>
-            <View style={styles.halfWidthContainer}>
-              <Text style={styles.fieldLabel}>PDI Done By</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.pdi_done_by,
-                  text => handleInputChange('pdi_done_by', text),
-                  'PDI done by',
-                )}
-              </LinearGradient>
-            </View>
-            <View style={styles.halfWidthContainer}>
-              <Text style={styles.fieldLabel}>Remarks</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.remarks,
-                  text => handleInputChange('remarks', text),
-                  'Remarks',
-                )}
-              </LinearGradient>
-            </View>
-          </View>
         </View>
-
-        {/* Radio Sections */}
-        <View style={styles.radioSection}>
-          <Text style={styles.radioLabel}>Lights OK:</Text>
-          {renderYesNo('lights_ok')}
-          {radioValues.lights_ok === '0' && (
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>Remark for Lights</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.lights_no,
-                  text => handleInputChange('lights_no', text),
-                  'Enter remark for lights',
-                )}
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Nuts OK:</Text>
-          {renderYesNo('nuts_ok')}
-          {radioValues.nuts_ok === '0' && (
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>Remark for Nuts</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.nuts_no,
-                  text => handleInputChange('nuts_no', text),
-                  'Enter remark for nuts',
-                )}
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Hydraulic Oil:</Text>
-          {renderFullHalf('hydraulic_oil')}
-          {radioValues.hydraulic_oil === '0' && (
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>Remark for Hydraulic Oil</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.hydraulic_oil_half,
-                  text => handleInputChange('hydraulic_oil_half', text),
-                  'Enter remark for hydraulic oil',
-                )}
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>All Nuts Are Sealed:</Text>
-          {renderYesNo('all_nuts_sealed')}
-          {radioValues.all_nuts_sealed === '0' && (
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>Remark for All Nuts Sealed</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.all_nuts_sealed_no,
-                  text => handleInputChange('all_nuts_sealed_no', text),
-                  'Enter remark for all nuts sealed',
-                )}
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Engine Oil Level:</Text>
-          {renderFullHalf('engine_oil_level')}
-          {radioValues.engine_oil_level === '0' && (
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>Remark for Engine Oil Level</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.engine_oil_level_half,
-                  text => handleInputChange('engine_oil_level_half', text),
-                  'Enter remark for engine oil level',
-                )}
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Coolant Level:</Text>
-          {renderYesNo('coolant_level')}
-          {radioValues.coolant_level === '0' && (
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>Remark for Coolant Level</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.coolant_level_no,
-                  text => handleInputChange('coolant_level_no', text),
-                  'Enter remark for coolant level',
-                )}
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Brake Fluid Level:</Text>
-          {renderYesNo('brake_fluid_level')}
-          {radioValues.brake_fluid_level === '0' && (
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>
-                Remark for Brake Fluid Level
-              </Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.brake_fluid_level_no,
-                  text => handleInputChange('brake_fluid_level_no', text),
-                  'Enter remark for brake fluid level',
-                )}
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Greasing Done:</Text>
-          {renderYesNo('greasing_done')}
-          {radioValues.greasing_done === '0' && (
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>Remark for Greasing Done</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.greasing_done_no,
-                  text => handleInputChange('greasing_done_no', text),
-                  'Enter remark for greasing done',
-                )}
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Paint Scratches:</Text>
-          {renderYesNo('paint_scratches')}
-          {radioValues.paint_scratches === '0' && (
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>Remark for Paint Scratches</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.paint_scratches_no,
-                  text => handleInputChange('paint_scratches_no', text),
-                  'Enter remark for paint scratches',
-                )}
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Toolkit Available:</Text>
-          {renderYesNo('toolkit_available')}
-          {radioValues.toolkit_available === '0' && (
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>
-                Remark for Toolkit Available
-              </Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.toolkit_available_no,
-                  text => handleInputChange('toolkit_available_no', text),
-                  'Enter remark for toolkit available',
-                )}
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Owner Manual Given:</Text>
-          {renderYesNo('owner_manual_given')}
-          {radioValues.owner_manual_given === '0' && (
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>
-                Remark for Owner Manual Given
-              </Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.owner_manual_given_no,
-                  text => handleInputChange('owner_manual_given_no', text),
-                  'Enter remark for owner manual given',
-                )}
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Reflector Sticker Applied:</Text>
-          {renderYesNo('reflector_sticker_applied')}
-          {radioValues.reflector_sticker_applied === '0' && (
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>
-                Remark for Reflector Sticker Applied
-              </Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.reflector_sticker_applied_no,
-                  text =>
-                    handleInputChange('reflector_sticker_applied_no', text),
-                  'Enter remark for reflector sticker applied',
-                )}
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Number Plate Fixed:</Text>
-          {renderYesNo('number_plate_fixed')}
-          {radioValues.number_plate_fixed === '0' && (
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>
-                Remark for Number Plate Fixed
-              </Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.number_plate_fixed_no,
-                  text => handleInputChange('number_plate_fixed_no', text),
-                  'Enter remark for number plate fixed',
-                )}
-              </LinearGradient>
-            </View>
-          )}
-
-          <Text style={styles.radioLabel}>Tractor Delivered:</Text>
-          {renderYesNo('tractor_delivered')}
-        </View>
-
-        {/* Delivery Customer Details (shown when tractor delivered is YES) */}
-        {radioValues.tractor_delivered === '1' && (
-          <View style={styles.deliverySection}>
-            <Text style={styles.sectionHeading}>Delivery Customer Details</Text>
-
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>Customer Name</Text>
-              <View style={styles.fullWidthContainer}>
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  style={styles.inputGradient}>
-                  {renderInputField(
-                    formData.delivery_customer_name,
-                    text => handleInputChange('delivery_customer_name', text),
-                    'Enter customer name',
-                  )}
-                </LinearGradient>
-              </View>
-            </View>
-
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>Father's Name</Text>
-              <View style={styles.fullWidthContainer}>
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  style={styles.inputGradient}>
-                  {renderInputField(
-                    formData.delivery_customer_father_name,
-                    text =>
-                      handleInputChange('delivery_customer_father_name', text),
-                    "Enter father's name",
-                  )}
-                </LinearGradient>
-              </View>
-            </View>
-
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>Customer Address</Text>
-              <View style={styles.fullWidthContainer}>
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  style={styles.inputGradient}>
-                  {renderInputField(
-                    formData.delivery_customer_address,
-                    text =>
-                      handleInputChange('delivery_customer_address', text),
-                    'Enter customer address',
-                  )}
-                </LinearGradient>
-              </View>
-            </View>
-
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>Customer Contact</Text>
-              <View style={styles.fullWidthContainer}>
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  style={styles.inputGradient}>
-                  {renderInputField(
-                    formData.delivery_customer_contact,
-                    text =>
-                      handleInputChange('delivery_customer_contact', text),
-                    'Enter customer contact',
-                    'phone-pad',
-                  )}
-                </LinearGradient>
-              </View>
-            </View>
-
-            <View style={styles.singleRow}>
-              <Text style={styles.fieldLabel}>Hypothecation</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                style={styles.inputGradient}>
-                {renderDropdownField(
-                  formData.hypothecation,
-                  () => setShowHypothecationDropdown(true),
-                  'Select hypothecation',
-                )}
-              </LinearGradient>
-            </View>
-
-            {formData.hypothecation === 'Other' && (
-              <View style={styles.singleRow}>
-                <Text style={styles.fieldLabel}>Other Hypothecation</Text>
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  style={styles.inputGradient}>
-                  {renderInputField(
-                    formData.hypothecation_other,
-                    text => handleInputChange('hypothecation_other', text),
-                    'Enter other hypothecation',
-                  )}
-                </LinearGradient>
-              </View>
-            )}
-          </View>
-        )}
 
         {/* Terms and Conditions Section */}
         {radioValues.tractor_delivered === '1' && (
@@ -2532,56 +1848,6 @@ const Pdiinternalpage = ({navigation, route}) => {
           </View>
         </Modal>
 
-        <Modal
-          visible={showBatteryDropdown}
-          transparent={true}
-          animationType="slide"
-          onRequestClose={() => setShowBatteryDropdown(false)}>
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Select Battery Make</Text>
-                <TouchableOpacity
-                  onPress={() => setShowBatteryDropdown(false)}
-                  style={styles.closeButton}>
-                  <Icon name="close" size={24} color="#000" />
-                </TouchableOpacity>
-              </View>
-              <FlatList
-                data={batteryMakes}
-                renderItem={renderBatteryItem}
-                keyExtractor={(item, index) => index.toString()}
-                style={styles.modelList}
-              />
-            </View>
-          </View>
-        </Modal>
-
-        <Modal
-          visible={showHypothecationDropdown}
-          transparent={true}
-          animationType="slide"
-          onRequestClose={() => setShowHypothecationDropdown(false)}>
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Select Hypothecation</Text>
-                <TouchableOpacity
-                  onPress={() => setShowHypothecationDropdown(false)}
-                  style={styles.closeButton}>
-                  <Icon name="close" size={24} color="#000" />
-                </TouchableOpacity>
-              </View>
-              <FlatList
-                data={hypothecationOptions}
-                renderItem={renderHypothecationItem}
-                keyExtractor={(item, index) => index.toString()}
-                style={styles.modelList}
-              />
-            </View>
-          </View>
-        </Modal>
-
         {/* QR Scanner Modal */}
         {renderQRScanner()}
 
@@ -2654,13 +1920,13 @@ const Pdiinternalpage = ({navigation, route}) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
+  container: {backgroundColor: '#F3F6F4', 
     paddingHorizontal: 15,
   },
-  header: {
+  header: {borderBottomWidth: 3, borderBottomColor: '#E6B94C', 
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
+    paddingVertical: 18,
     paddingHorizontal: 15,
   },
   backButton: {
@@ -2687,7 +1953,7 @@ const styles = StyleSheet.create({
   formNo: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#000',
+    color: '#17382A',
   },
   Date: {
     fontSize: 12,
@@ -2703,7 +1969,7 @@ const styles = StyleSheet.create({
   editModeText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#7E5EA9',
+    color: '#176344',
   },
   photoSection: {
     alignItems: 'center',
@@ -2725,7 +1991,7 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
   },
   changePhotoButton: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
     padding: 8,
     borderRadius: 6,
     marginTop: 8,
@@ -2736,7 +2002,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   addPhotoButton: {
-    backgroundColor: '#20AEBC',
+    backgroundColor: '#176344',
     padding: 10,
     borderRadius: 6,
     marginTop: 8,
@@ -2752,7 +2018,7 @@ const styles = StyleSheet.create({
   },
   customerName: {
     fontSize: 20,
-    color: '#000',
+    color: '#17382A',
     fontWeight: 'bold',
   },
   customerId: {
@@ -2796,9 +2062,9 @@ const styles = StyleSheet.create({
     paddingLeft: 5,
   },
   sectionHeadingText: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
-    color: '#000',
+    color: '#17382A',
   },
   singleRow: {
     marginBottom: 10,
@@ -2816,10 +2082,10 @@ const styles = StyleSheet.create({
     width: '48%',
   },
   fieldLabel: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
     marginBottom: 5,
-    color: '#000',
+    color: '#17382A',
   },
   inputGradient: {
     borderRadius: 10,
@@ -2837,16 +2103,16 @@ const styles = StyleSheet.create({
     minHeight: 40,
   },
   readOnlyInput: {
-    color: '#666',
+    color: '#627568',
     backgroundColor: '#f5f5f5',
   },
   selectedModelText: {
     fontSize: 14,
-    color: '#000',
+    color: '#17382A',
   },
   placeholderText: {
     fontSize: 14,
-    color: '#666',
+    color: '#627568',
   },
   dropdownIcon: {
     marginLeft: 8,
@@ -2901,7 +2167,7 @@ const styles = StyleSheet.create({
   },
   modelItemText: {
     fontSize: 14,
-    color: '#333',
+    color: '#264A39',
   },
   loadingContainer: {
     padding: 20,
@@ -2910,7 +2176,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 10,
-    color: '#666',
+    color: '#627568',
   },
   emptyContainer: {
     padding: 20,
@@ -2918,7 +2184,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyText: {
-    color: '#666',
+    color: '#627568',
     fontStyle: 'italic',
   },
   scannerContainer: {
@@ -2958,10 +2224,10 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   radioLabel: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '500',
     marginBottom: 8,
-    color: '#000',
+    color: '#17382A',
   },
   radioOptionsContainer: {
     flexDirection: 'row',
@@ -2983,13 +2249,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   radioOptionInnerSelected: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
   },
   radioOptionSelected: {},
   radioOptionText: {
     fontSize: 12,
     fontWeight: '500',
-    color: '#000',
+    color: '#17382A',
   },
   radioOptionTextSelected: {
     color: '#fff',
@@ -3004,7 +2270,7 @@ const styles = StyleSheet.create({
   termsTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#000',
+    color: '#17382A',
     marginBottom: 10,
   },
   termsList: {
@@ -3012,20 +2278,20 @@ const styles = StyleSheet.create({
   },
   termItem: {
     fontSize: 12,
-    color: '#333',
+    color: '#264A39',
     marginBottom: 8,
     lineHeight: 16,
   },
   declarationTitle: {
     fontSize: 15,
     fontWeight: 'bold',
-    color: '#000',
+    color: '#17382A',
     marginTop: 10,
     marginBottom: 8,
   },
   declarationText: {
     fontSize: 12,
-    color: '#333',
+    color: '#264A39',
     lineHeight: 16,
     marginBottom: 15,
   },
@@ -3051,7 +2317,7 @@ const styles = StyleSheet.create({
   },
   checkboxLabel: {
     fontSize: 14,
-    color: '#000',
+    color: '#17382A',
     fontWeight: '500',
   },
   imageContainer: {
@@ -3061,7 +2327,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
     marginBottom: 5,
-    color: '#000',
+    color: '#17382A',
   },
   photoSignatureBox: {
     // Used for customer photo
@@ -3070,10 +2336,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 10,
-    color: '#000',
+    color: '#17382A',
   },
   changeSignatureButton: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
     padding: 10,
     borderRadius: 6,
     marginTop: 8,
@@ -3084,7 +2350,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   addSignatureButton: {
-    backgroundColor: '#20AEBC',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 6,
     borderWidth: 1,
@@ -3113,7 +2379,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   submitButton: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',
@@ -3149,7 +2415,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   homeButton: {
-    backgroundColor: '#20AEBC',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',

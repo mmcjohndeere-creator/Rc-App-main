@@ -7,7 +7,7 @@ export default function PdiWebOptions({form, onChange, setForm, editable, sectio
   const input = (key, label, keyboardType = 'default', multiline = false) => (
     <View style={styles.field} key={key}>
       <Text style={styles.label}>{label}</Text>
-      {editable ? <TextInput accessibilityLabel={label} style={[styles.input, multiline && styles.multiline]} value={String(form[key] ?? '')} onChangeText={v => onChange(key,v)} keyboardType={keyboardType} multiline={multiline} placeholder={label} placeholderTextColor="#777"/> :
+      {editable ? <TextInput accessibilityLabel={label} style={[styles.input, multiline && styles.multiline]} value={String(form[key] ?? '')} onChangeText={v => onChange(key,v)} keyboardType={keyboardType} multiline={multiline} placeholder={label} placeholderTextColor="#627568"/> :
         <Text style={styles.input}>{form[key] || 'Not provided'}</Text>}
     </View>
   );
@@ -76,7 +76,7 @@ export default function PdiWebOptions({form, onChange, setForm, editable, sectio
             return <View key={key}>
               {editable&&selection ? choices(label,resultOptions(key),item.result,v=>setCheck('result',v)) : <View style={styles.field}><Text style={styles.label}>{label}</Text><Text style={styles.input}>{item.result || 'Not recorded'}</Text></View>}
               {item.result&&item.result!=='Pass'&&item.result!=='N/A' && (
-                editable&&selection ? <TextInput style={styles.input} accessibilityLabel={label+' remarks'} placeholder="Remarks" placeholderTextColor="#777" value={item.note||''} onChangeText={v=>setCheck('note',v)}/> :
+                editable&&selection ? <TextInput style={styles.input} accessibilityLabel={label+' remarks'} placeholder="Remarks" placeholderTextColor="#627568" value={item.note||''} onChangeText={v=>setCheck('note',v)}/> :
                 item.note ? <Text style={styles.input}>{item.note}</Text> : null)}
             </View>;
           })}
@@ -88,12 +88,12 @@ export default function PdiWebOptions({form, onChange, setForm, editable, sectio
   );
 }
 const styles=StyleSheet.create({
-  section:{marginVertical:12},group:{paddingVertical:10,borderTopWidth:1,borderColor:'#d7e0e5'},
-  heading:{color:'#222',fontSize:17,fontWeight:'600',marginBottom:10},
-  field:{marginBottom:12},label:{color:'#333',fontSize:14,fontWeight:'600',marginBottom:5},
-  input:{minHeight:44,borderColor:'#9aafbb',borderWidth:1,borderRadius:8,padding:10,color:'#222',backgroundColor:'#fff'},
+  section:{marginVertical:12,padding:15,backgroundColor:'#FFFFFF',borderColor:'#DCE5DF',borderWidth:1,borderRadius:14},group:{paddingVertical:12,borderTopWidth:1,borderColor:'#DCE5DF'},
+  heading:{color:'#17382A',fontSize:17,fontWeight:'600',marginBottom:10},
+  field:{marginBottom:12},label:{color:'#264A39',fontSize:14,fontWeight:'600',marginBottom:5},
+  input:{minHeight:44,borderColor:'#CBD9D0',borderWidth:1,borderRadius:8,padding:10,color:'#17382A',backgroundColor:'#fff'},
   multiline:{minHeight:90,textAlignVertical:'top'},
-  options:{flexDirection:'row',flexWrap:'wrap',gap:7},option:{borderWidth:1,borderColor:'#9aafbb',borderRadius:8,padding:11,backgroundColor:'#fff'},
-  selected:{backgroundColor:'#147d86',borderColor:'#147d86'},selectedText:{color:'#fff',fontWeight:'600'},optionText:{color:'#333'},
+  options:{flexDirection:'row',flexWrap:'wrap',gap:7},option:{borderWidth:1,borderColor:'#CBD9D0',borderRadius:8,padding:11,backgroundColor:'#fff'},
+  selected:{backgroundColor:'#176344',borderColor:'#176344'},selectedText:{color:'#fff',fontWeight:'600'},optionText:{color:'#264A39'},
   empty:{color:'#666',marginVertical:6},thumbnail:{height:100,width:'100%',backgroundColor:'#f5f5f5',marginBottom:6},
 });

@@ -21,8 +21,8 @@ export default function EntryByField({value,onChange,editable=true}){
         {!!employee&&<TouchableOpacity accessibilityRole="button" accessibilityState={{selected:!custom&&value===employee}} onPress={()=>{setOther(false);onChange(employee);}} style={[styles.input,!custom&&value===employee&&styles.selected]}><Text style={styles.label}>{employee}</Text></TouchableOpacity>}
         <TouchableOpacity accessibilityRole="button" accessibilityState={{selected:custom}} onPress={()=>{setOther(true);if(value===employee)onChange('');}} style={[styles.input,custom&&styles.selected]}><Text style={styles.label}>Other</Text></TouchableOpacity>
       </View>
-      {(custom||!employee)&&<TextInput accessibilityLabel="Employee Name" style={styles.input} placeholder="Employee Name" placeholderTextColor="#777" value={value||''} onChangeText={onChange}/>}
+      {(custom||!employee)&&<TextInput accessibilityLabel="Employee Name" style={styles.input} placeholder="Employee Name" placeholderTextColor="#627568" value={value||''} onChangeText={onChange}/>}
     </>}
   </View>;
 }
-const styles=StyleSheet.create({field:{marginBottom:12},label:{fontSize:14,fontWeight:'600',color:'#333',marginBottom:5},options:{flexDirection:'row',flexWrap:'wrap',gap:8},input:{borderWidth:1,borderColor:'#9aafbb',borderRadius:8,padding:12,color:'#222',backgroundColor:'#fff',marginBottom:6},selected:{backgroundColor:'#dceef0',borderColor:'#147d86'}});
+const styles=StyleSheet.create({field:{marginBottom:12},label:{fontSize:14,fontWeight:'600',color:'#264A39',marginBottom:5},options:{flexDirection:'row',flexWrap:'wrap',gap:8},input:{borderWidth:1,borderColor:'#CBD9D0',borderRadius:8,padding:12,color:'#17382A',backgroundColor:'#fff',marginBottom:6},selected:{backgroundColor:'#E6F0E9',borderColor:'#176344'}});

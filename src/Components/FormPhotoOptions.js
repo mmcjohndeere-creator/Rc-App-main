@@ -29,4 +29,4 @@ export default function FormPhotoOptions({form,setForm,fields,editable}){
     </View>;
   })}</View>;
 }
-const styles=StyleSheet.create({field:{marginBottom:12},label:{fontSize:14,fontWeight:'600',color:'#333'},empty:{color:'#666',paddingVertical:8},image:{width:'100%',height:120,backgroundColor:'#f5f5f5',marginVertical:6},button:{borderWidth:1,borderColor:'#9aafbb',padding:12,borderRadius:8,backgroundColor:'#fff'}});
+const styles=StyleSheet.create({field:{marginBottom:12},label:{fontSize:14,fontWeight:'600',color:'#264A39'},empty:{color:'#666',paddingVertical:8},image:{width:'100%',height:120,backgroundColor:'#f5f5f5',marginVertical:6},button:{borderWidth:1,borderColor:'#CBD9D0',padding:12,borderRadius:8,backgroundColor:'#fff'}});
