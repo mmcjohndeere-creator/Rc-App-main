@@ -1,4 +1,5 @@
 name: Build Android Shared Workspace Test APK
+run-name: Shared Workspace Android Test APK
 
 on:
   workflow_dispatch:
