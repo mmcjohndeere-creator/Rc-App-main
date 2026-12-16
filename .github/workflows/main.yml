@@ -1,11 +1,11 @@
-name: Build Android Shared Workspace Test APK
-run-name: Shared Workspace Android Test APK
+name: Build Android PDF Download Test APK
+run-name: PDF Download Android Test APK
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - build/shared-workspace-test
+      - build/pdf-download-test
 
 permissions:
   contents: read
@@ -42,5 +42,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RC-App-Shared-Workspace-Test-APK
+          name: RC-App-PDF-Download-Test-APK
           path: android/app/build/outputs/apk/release/*.apk
