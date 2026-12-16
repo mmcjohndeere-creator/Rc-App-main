@@ -1,10 +1,13 @@
-name: Build Android APK
+name: Build Android Test APK
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - main
+      - build/rc-delivery-challan-pdi-test
+
+permissions:
+  contents: read
 
 jobs:
   build-android:
@@ -29,6 +32,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Run form option tests
+        run: npm test -- --runInBand __tests__/deliveryChallanParity.test.js __tests__/webFormOptions.test.js
+
       - name: Make Gradle executable
         run: chmod +x android/gradlew
 
@@ -39,5 +45,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RC-App-Release-APK
+          name: RC-App-Test-APK
           path: android/app/build/outputs/apk/release/*.apk
