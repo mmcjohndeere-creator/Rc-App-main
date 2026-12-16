@@ -22,7 +22,7 @@ const Formstatus1 = ({navigation}) => {
     <View style={{flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom}}>
       {/* Header with Back Arrow and Title */}
       <LinearGradient
-        colors={['#7E5EA9', '#20AEBC']}
+        colors={['#102F26', '#176344']}
         start={{x: 0, y: 0}}
         end={{x: 1, y: 0}}
         style={styles.header}>
@@ -41,7 +41,7 @@ const Formstatus1 = ({navigation}) => {
           {/* RC Form Button */}
           <TouchableOpacity style={styles.gradientButton} onPress={handleRcForm}>
             <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
+              colors={['#102F26', '#176344']}
               start={{x: 0, y: 0}}
               end={{x: 1, y: 0}}
               style={styles.buttonGradient}>
@@ -54,7 +54,7 @@ const Formstatus1 = ({navigation}) => {
           {/* PDI Form Button */}
           <TouchableOpacity style={styles.gradientButton} onPress={handlePdiForm}>
             <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
+              colors={['#102F26', '#176344']}
               start={{x: 0, y: 0}}
               end={{x: 1, y: 0}}
               style={styles.buttonGradient}>
@@ -67,7 +67,7 @@ const Formstatus1 = ({navigation}) => {
           {/* Delivery Challan Form Button */}
           <TouchableOpacity style={styles.gradientButton} onPress={handleDeliveryChallanForm}>
             <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
+              colors={['#102F26', '#176344']}
               start={{x: 0, y: 0}}
               end={{x: 1, y: 0}}
               style={styles.buttonGradient}>
@@ -85,7 +85,7 @@ const Formstatus1 = ({navigation}) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#F3F6F4',
   },
   scrollContent: {
     flexGrow: 1,

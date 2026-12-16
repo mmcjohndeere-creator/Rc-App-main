@@ -22,6 +22,11 @@ import LinearGradient from 'react-native-linear-gradient';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import axios from 'axios';
+import EntryByField from '../Components/EntryByField';
+import {financeLabel} from '../utils/deliveryChallanParity';
+import RcWebOptions from '../Components/RcWebOptions';
+import FormPhotoOptions, {readFormPhotos, appendFormPhotos} from '../Components/FormPhotoOptions';
+import {readRcOptions, validateRcOptions, appendRcOptions} from '../utils/rcWebOptions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Camera} from 'react-native-camera-kit';
 
@@ -107,6 +112,8 @@ const Rcpage = ({navigation, route}) => {
   const [paymentRemarks, setPaymentRemarks] = useState('');
 
   const [formData, setFormData] = useState({
+    ...readRcOptions(),
+    webPhotos: readFormPhotos({}, ['receiver_photo']),
     employeeName: '',
     customerName: '',
     percentage: '',
@@ -155,6 +162,8 @@ const Rcpage = ({navigation, route}) => {
 
           // Pre-populate form data
           setFormData({
+            ...readRcOptions(editData),
+            webPhotos: readFormPhotos(editData, ['receiver_photo']),
             employeeName: editData.employee_name || '',
             customerName: editData.customer_name || '',
             percentage: editData.percentage || '',
@@ -266,7 +275,7 @@ const Rcpage = ({navigation, route}) => {
             setPlateNoText(editData.plate_issue_no);
           }
 
-          // Load PVC Card No. if available
+          // Load RC PVC Card No. if available
           setPvcCardNo(editData.pvc_card_no || '');
 
     // Owner details if tractor owner is No
@@ -847,6 +856,11 @@ const Rcpage = ({navigation, route}) => {
   };
 
   const validateForm = () => {
+    const webError = validateRcOptions(formData, isEditMode);
+    if (webError) {
+      Alert.alert('Validation Error', webError);
+      return false;
+    }
     const requiredFields = [
       'employeeName',
       'customerName',
@@ -887,69 +901,10 @@ const Rcpage = ({navigation, route}) => {
       return false;
     }
 
-    // Agriculture Certificate validation
-    if (agricultureCertificate === 'no') {
-      Alert.alert(
-        'Validation Error',
-        'Form cannot be submitted when Agriculture Certificate is No',
-      );
-      return false;
-    }
-    if (
-      agricultureCertificate === 'other' &&
-      (!agricultureOther || agricultureOther.trim() === '')
-    ) {
-      Alert.alert(
-        'Validation Error',
-        'Please enter Agriculture Certificate details for Other',
-      );
-      return false;
-    }
-
-    // Customer Affidavit validation
-    if (customerAffidavit === 'no') {
-      Alert.alert(
-        'Validation Error',
-        'Form cannot be submitted when Customer Affidavit is No',
-      );
-      return false;
-    }
-    if (
-      customerAffidavit === 'other' &&
-      (!affidavitOther || affidavitOther.trim() === '')
-    ) {
-      Alert.alert(
-        'Validation Error',
-        'Please enter Customer Affidavit details for Other',
-      );
-      return false;
-    }
-
-    // Payment Status validation
-    if (paymentStatus === 'balance') {
-      Alert.alert(
-        'Validation Error',
-        'Form cannot be submitted when Payment Status is Balance',
-      );
-      return false;
-    }
-    if (
-      paymentStatus === 'remarks' &&
-      (!paymentRemarks || paymentRemarks.trim() === '')
-    ) {
-      Alert.alert('Validation Error', 'Please enter Payment Status remarks');
-      return false;
-    }
-
     // RC Issued conditional validation
     if (rcIssued === 'yes') {
       if (!rcIssueDate) {
         Alert.alert('Validation Error', 'Please select RC issue date');
-        return false;
-      }
-    } else {
-      if (!rcNoText || rcNoText.trim() === '') {
-        Alert.alert('Validation Error', 'Please enter RC not issued details');
         return false;
       }
     }
@@ -963,19 +918,11 @@ const Rcpage = ({navigation, route}) => {
         );
         return false;
       }
-    } else {
-      if (!plateNoText || plateNoText.trim() === '') {
-        Alert.alert(
-          'Validation Error',
-          'Please enter number plate not issued details',
-        );
-        return false;
-      }
     }
 
-    // PVC Card No. is mandatory
+    // RC PVC Card No. is mandatory
     if (!pvcCardNo || pvcCardNo.trim() === '') {
-      Alert.alert('Validation Error', 'Please enter PVC Card No.');
+      Alert.alert('Validation Error', 'Please enter RC PVC Card No.');
       return false;
     }
 
@@ -1047,20 +994,13 @@ const Rcpage = ({navigation, route}) => {
       return false;
     }
 
-    // Make images optional for updates, required for new forms
-    if (!isEditMode) {
-      if (!customerPhoto) {
-        Alert.alert('Validation Error', 'Please add customer photo');
-        return false;
-      }
-
-    }
-
     return true;
   };
 
   const prepareFormData = () => {
     const formDataToSend = new FormData();
+    appendRcOptions(formDataToSend, formData);
+    appendFormPhotos(formDataToSend, formData, tractorOwner === 'no' ? ['receiver_photo'] : []);
 
     // For updates, use POST method and include ID
     if (isEditMode && existingFormId) {
@@ -1105,23 +1045,7 @@ const Rcpage = ({navigation, route}) => {
     );
 
     // New fields
-    formDataToSend.append('agriculture_certificate', agricultureCertificate);
-    formDataToSend.append(
-      'agriculture_certificate_other',
-      agricultureCertificate === 'other' ? agricultureOther : '',
-    );
 
-    formDataToSend.append('customer_affidavit', customerAffidavit);
-    formDataToSend.append(
-      'customer_affidavit_other',
-      customerAffidavit === 'other' ? affidavitOther : '',
-    );
-
-    formDataToSend.append('payment_status', paymentStatus);
-    formDataToSend.append(
-      'payment_status_remark',
-      paymentStatus === 'remarks' ? paymentRemarks : '',
-    );
 
     // RC fields
     formDataToSend.append(
@@ -1130,7 +1054,7 @@ const Rcpage = ({navigation, route}) => {
         ? rcIssueDate.toISOString().split('T')[0]
         : '',
     );
-    formDataToSend.append('rc_issue_no', rcIssued === 'no' ? rcNoText : '');
+
 
     // Plate fields
     formDataToSend.append(
@@ -1139,12 +1063,9 @@ const Rcpage = ({navigation, route}) => {
         ? plateIssueDate.toISOString().split('T')[0]
         : '',
     );
-    formDataToSend.append(
-      'plate_issue_no',
-      noPlateIssued === 'no' ? plateNoText : '',
-    );
 
-    // PVC Card No. - mandatory
+
+    // RC PVC Card No. - mandatory
     formDataToSend.append('pvc_card_no', pvcCardNo.trim());
 
     // Owner details if tractor owner is No
@@ -1333,6 +1254,8 @@ const Rcpage = ({navigation, route}) => {
 
   const resetForm = () => {
     setFormData({
+      ...readRcOptions(),
+      webPhotos: readFormPhotos({}, ['receiver_photo']),
       employeeName: '',
       customerName: '',
       percentage: '',
@@ -1401,7 +1324,7 @@ const Rcpage = ({navigation, route}) => {
     <TouchableOpacity
       style={styles.modelItem}
       onPress={() => handleHypoSelect(item)}>
-      <Text style={styles.modelItemText}>{item}</Text>
+      <Text style={styles.modelItemText}>{financeLabel(item)}</Text>
     </TouchableOpacity>
   );
 
@@ -1563,7 +1486,7 @@ const Rcpage = ({navigation, route}) => {
       onPress={onPress}
       disabled={loading}>
       <LinearGradient
-        colors={['#7E5EA9', '#20AEBC']}
+        colors={['#176344', '#176344']}
         start={{x: 0, y: 0}}
         end={{x: 1, y: 0}}
         style={styles.radioOptionGradient}>
@@ -1619,7 +1542,7 @@ const Rcpage = ({navigation, route}) => {
       style={{flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom}}>
       {/* Header with Gradient */}
       <LinearGradient
-        colors={['#7E5EA9', '#20AEBC']}
+        colors={['#102F26', '#102F26']}
         start={{x: 0, y: 0}}
         end={{x: 1, y: 0}}
         style={styles.header}>
@@ -1630,6 +1553,7 @@ const Rcpage = ({navigation, route}) => {
 
       <ScrollView style={styles.container}>
         {/* Date and Form No */}
+        <Text style={styles.formNo}>Form No: {isEditMode && existingFormNo ? existingFormNo : "Generated on save"}</Text>
         <Text style={styles.Date}>{new Date().toLocaleDateString()}</Text>
         {isEditMode && (
           <View style={styles.editModeContainer}>
@@ -1671,31 +1595,29 @@ const Rcpage = ({navigation, route}) => {
 
         {/* Form Fields */}
         <View style={styles.formContainer}>
-          {/* Employee Name - Single Row */}
-          <View style={styles.singleRow}>
-            <View style={styles.fullWidthContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                start={{x: 0, y: 0}}
-                end={{x: 1, y: 0}}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.input}
-                  value={formData.employeeName}
-                  onChangeText={text => handleInputChange('employeeName', text)}
-                  placeholder="Employee name"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                />
-              </LinearGradient>
-            </View>
-          </View>
+        <EntryByField value={formData.employeeName} onChange={text => handleInputChange('employeeName', text)} editable={!loading}/>
+
+
+          <RcWebOptions
+            section="link"
+            form={formData}
+            onChange={handleInputChange}
+            editable={!loading}
+            userId={userId}
+            canLink={!!userId && !loading && !isEditMode && !showCustomerOtpModal && !showManagerOtpModal && !sendingCustomerOtp && !sendingManagerOtp && (!customerPhoneForOtp || !formData.mobileNo) && !customerOtpVerified && !managerOtpVerified}
+            onLink={(linked, other) => {
+              setFormData(prev => ({...prev, ...linked}));
+              setHypothecationOther(other);
+            }}
+          />
+          <RcWebOptions section="dates" form={formData} onChange={handleInputChange} editable={!loading} canLink={false}/>
+          {tractorOwner === 'no' && <FormPhotoOptions form={formData} setForm={setFormData} editable={!loading} fields={[["receiver_photo","Photo of Responsible Person"]]}/>}
 
           {/* Customer Name - Single Row */}
           <View style={styles.singleRow}>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1705,7 +1627,7 @@ const Rcpage = ({navigation, route}) => {
                   onChangeText={text => handleInputChange('customerName', text)}
                   placeholder="Customer name"
                   placeholderTextColor="#666"
-                  editable={!loading}
+                  editable={!loading && !formData.deliveredChallan}
                 />
               </LinearGradient>
             </View>
@@ -1715,7 +1637,7 @@ const Rcpage = ({navigation, route}) => {
           <View style={styles.singleRow}>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1725,7 +1647,7 @@ const Rcpage = ({navigation, route}) => {
                   onChangeText={handlePercentageChange}
                   placeholder="Parentage"
                   placeholderTextColor="#666"
-                  editable={!loading}
+                  editable={!loading && !formData.deliveredChallan}
                 />
               </LinearGradient>
             </View>
@@ -1735,7 +1657,7 @@ const Rcpage = ({navigation, route}) => {
           <View style={styles.singleRow}>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1745,7 +1667,7 @@ const Rcpage = ({navigation, route}) => {
                   onChangeText={text => handleInputChange('address', text)}
                   placeholder="Address"
                   placeholderTextColor="#666"
-                  editable={!loading}
+                  editable={!loading && !formData.deliveredChallan}
                   multiline={true}
                   numberOfLines={2}
                 />
@@ -1757,7 +1679,7 @@ const Rcpage = ({navigation, route}) => {
           <View style={styles.singleRow}>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1765,10 +1687,10 @@ const Rcpage = ({navigation, route}) => {
                   style={styles.input}
                   value={formData.mobileNo}
                   onChangeText={text => handleInputChange('mobileNo', text)}
-                  placeholder="Mobile No."
+                  placeholder="Owner Mobile No."
                   placeholderTextColor="#666"
                   keyboardType="phone-pad"
-                  editable={!loading}
+                  editable={!loading && !formData.deliveredChallan}
                 />
               </LinearGradient>
             </View>
@@ -1778,7 +1700,7 @@ const Rcpage = ({navigation, route}) => {
           <View style={styles.singleRow}>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1796,132 +1718,18 @@ const Rcpage = ({navigation, route}) => {
             </View>
           </View>
 
-          {/* NEW: Three Options Below Registration Number */}
-          <View style={styles.radioSection}>
-            {/* Agriculture Certificate */}
-            <View style={styles.radioGroup}>
-              <Text style={styles.radioLabel}>Agriculture Certificate:</Text>
-              <View style={styles.radioOptionsContainer}>
-                {renderRadioOption('yes', agricultureCertificate, 'Yes', () =>
-                  setAgricultureCertificate('yes'),
-                )}
-                {renderRadioOption('no', agricultureCertificate, 'No', () =>
-                  setAgricultureCertificate('no'),
-                )}
-                {renderRadioOption(
-                  'other',
-                  agricultureCertificate,
-                  'Other',
-                  () => setAgricultureCertificate('other'),
-                )}
-              </View>
-
-              {/* Conditional UI for Agriculture Certificate Other */}
-              {agricultureCertificate === 'other' && (
-                <View style={{marginTop: 8}}>
-                  <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
-                    start={{x: 0, y: 0}}
-                    end={{x: 1, y: 0}}
-                    style={[styles.inputGradient, {marginTop: 4}]}>
-                    <TextInput
-                      style={styles.input}
-                      value={agricultureOther}
-                      onChangeText={text => setAgricultureOther(text)}
-                      placeholder="Enter Agriculture Certificate details"
-                      placeholderTextColor="#666"
-                      editable={!loading}
-                    />
-                  </LinearGradient>
-                </View>
-              )}
-            </View>
-
-            {/* Customer Affidavit */}
-            <View style={styles.radioGroup}>
-              <Text style={styles.radioLabel}>Customer Affidavit:</Text>
-              <View style={styles.radioOptionsContainer}>
-                {renderRadioOption('yes', customerAffidavit, 'Yes', () =>
-                  setCustomerAffidavit('yes'),
-                )}
-                {renderRadioOption('no', customerAffidavit, 'No', () =>
-                  setCustomerAffidavit('no'),
-                )}
-                {renderRadioOption('other', customerAffidavit, 'Other', () =>
-                  setCustomerAffidavit('other'),
-                )}
-              </View>
-
-              {/* Conditional UI for Customer Affidavit Other */}
-              {customerAffidavit === 'other' && (
-                <View style={{marginTop: 8}}>
-                  <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
-                    start={{x: 0, y: 0}}
-                    end={{x: 1, y: 0}}
-                    style={[styles.inputGradient, {marginTop: 4}]}>
-                    <TextInput
-                      style={styles.input}
-                      value={affidavitOther}
-                      onChangeText={text => setAffidavitOther(text)}
-                      placeholder="Enter Customer Affidavit details"
-                      placeholderTextColor="#666"
-                      editable={!loading}
-                    />
-                  </LinearGradient>
-                </View>
-              )}
-            </View>
-
-            {/* Payment Status */}
-            <View style={styles.radioGroup}>
-              <Text style={styles.radioLabel}>Payment Status:</Text>
-              <View style={styles.radioOptionsContainer}>
-                {renderRadioOption('paid', paymentStatus, 'Paid', () =>
-                  setPaymentStatus('paid'),
-                )}
-                {renderRadioOption('balance', paymentStatus, 'Balance', () =>
-                  setPaymentStatus('balance'),
-                )}
-                {renderRadioOption('remarks', paymentStatus, 'Remarks', () =>
-                  setPaymentStatus('remarks'),
-                )}
-              </View>
-
-              {/* Conditional UI for Payment Status Remarks */}
-              {paymentStatus === 'remarks' && (
-                <View style={{marginTop: 8}}>
-                  <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
-                    start={{x: 0, y: 0}}
-                    end={{x: 1, y: 0}}
-                    style={[styles.inputGradient, {marginTop: 4}]}>
-                    <TextInput
-                      style={styles.input}
-                      value={paymentRemarks}
-                      onChangeText={text => setPaymentRemarks(text)}
-                      placeholder="Enter Payment Status remarks"
-                      placeholderTextColor="#666"
-                      editable={!loading}
-                    />
-                  </LinearGradient>
-                </View>
-              )}
-            </View>
-          </View>
-
           {/* Tractor Model - Single Row */}
           <View style={styles.singleRow}>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
                 <TouchableOpacity
                   style={styles.input}
                   onPress={() => setShowModelDropdown(true)}
-                  disabled={loading || loadingModels}>
+                  disabled={loading || loadingModels || !!formData.deliveredChallan}>
                   {loadingModels ? (
                     <View style={styles.loadingContainer}>
                       <ActivityIndicator size="small" color="#7E5EA9" />
@@ -1954,7 +1762,7 @@ const Rcpage = ({navigation, route}) => {
           <View style={styles.singleRow}>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -1997,7 +1805,7 @@ const Rcpage = ({navigation, route}) => {
           <View style={styles.singleRow}>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -2014,7 +1822,7 @@ const Rcpage = ({navigation, route}) => {
                     {formData.hypothecation
                       ? formData.hypothecation === 'Other'
                         ? 'Other'
-                        : formData.hypothecation
+                        : financeLabel(formData.hypothecation)
                       : 'Select Hypothecation'}
                   </Text>
                   <Icon
@@ -2030,7 +1838,7 @@ const Rcpage = ({navigation, route}) => {
               {formData.hypothecation === 'Other' && (
                 <View style={{marginTop: 8}}>
                   <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
+                    colors={['#CBD9D0', '#CBD9D0']}
                     start={{x: 0, y: 0}}
                     end={{x: 1, y: 0}}
                     style={styles.inputGradient}>
@@ -2052,7 +1860,7 @@ const Rcpage = ({navigation, route}) => {
           <View style={styles.singleRow}>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -2063,12 +1871,12 @@ const Rcpage = ({navigation, route}) => {
                     onChangeText={text => handleInputChange('chassisNo', text)}
                     placeholder="Chassis No."
                     placeholderTextColor="#666"
-                    editable={!loading}
+                    editable={!loading && !formData.deliveredChallan}
                   />
                   <TouchableOpacity
                     onPress={handleChassisScanPress}
                     style={styles.iconButton}
-                    disabled={loading}>
+                    disabled={loading || !!formData.deliveredChallan}>
                     <Icon name="qr-code-scanner" size={20} color="#666" />
                   </TouchableOpacity>
                 </View>
@@ -2080,7 +1888,7 @@ const Rcpage = ({navigation, route}) => {
           <View style={styles.singleRow}>
             <View style={styles.fullWidthContainer}>
               <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
+                colors={['#CBD9D0', '#CBD9D0']}
                 start={{x: 0, y: 0}}
                 end={{x: 1, y: 0}}
                 style={styles.inputGradient}>
@@ -2091,12 +1899,12 @@ const Rcpage = ({navigation, route}) => {
                     onChangeText={text => handleInputChange('engineNo', text)}
                     placeholder="Engine No."
                     placeholderTextColor="#666"
-                    editable={!loading}
+                    editable={!loading && !formData.deliveredChallan}
                   />
                   <TouchableOpacity
                     onPress={handleEngineScanPress}
                     style={styles.iconButton}
-                    disabled={loading}>
+                    disabled={loading || !!formData.deliveredChallan}>
                     <Icon name="qr-code-scanner" size={20} color="#666" />
                   </TouchableOpacity>
                 </View>
@@ -2105,12 +1913,12 @@ const Rcpage = ({navigation, route}) => {
           </View>
         </View>
 
-        {/* PVC Card No. - Mandatory */}
+        {/* RC PVC Card No. - Mandatory */}
         <View style={styles.singleRow}>
           <View style={styles.fullWidthContainer}>
-            <Text style={styles.radioLabel}>PVC Card No.:</Text>
+            <Text style={styles.radioLabel}>RC PVC Card No.:</Text>
             <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
+              colors={['#CBD9D0', '#CBD9D0']}
               start={{x: 0, y: 0}}
               end={{x: 1, y: 0}}
               style={styles.inputGradient}>
@@ -2118,7 +1926,7 @@ const Rcpage = ({navigation, route}) => {
                 style={styles.input}
                 value={pvcCardNo}
                 onChangeText={text => setPvcCardNo(text)}
-                placeholder="PVC Card No. *"
+                placeholder="RC PVC Card No. *"
                 placeholderTextColor="#666"
                 editable={!loading}
                 autoCapitalize="characters"
@@ -2281,7 +2089,7 @@ const Rcpage = ({navigation, route}) => {
                 onPress={() => setRcIssued('yes')}
                 disabled={loading}>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#176344', '#176344']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.radioOptionGradient}>
@@ -2309,7 +2117,7 @@ const Rcpage = ({navigation, route}) => {
                 onPress={() => setRcIssued('no')}
                 disabled={loading}>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#176344', '#176344']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.radioOptionGradient}>
@@ -2334,7 +2142,7 @@ const Rcpage = ({navigation, route}) => {
             <View style={{marginTop: 8}}>
               {rcIssued === 'yes' ? (
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#CBD9D0', '#CBD9D0']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.inputGradient}>
@@ -2370,28 +2178,13 @@ const Rcpage = ({navigation, route}) => {
                     />
                   )}
                 </LinearGradient>
-              ) : (
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  start={{x: 0, y: 0}}
-                  end={{x: 1, y: 0}}
-                  style={[styles.inputGradient, {marginTop: 4}]}>
-                  <TextInput
-                    style={styles.input}
-                    value={rcNoText}
-                    onChangeText={text => setRcNoText(text)}
-                    placeholder="Enter RC not issued Why ?"
-                    placeholderTextColor="#666"
-                    editable={!loading}
-                  />
-                </LinearGradient>
-              )}
+              ) : null}
             </View>
           </View>
 
           {/* No. Plate Issued */}
           <View style={styles.radioGroup}>
-            <Text style={styles.radioLabel}>No. Plate Issued:</Text>
+            <Text style={styles.radioLabel}>Number Plate Issued:</Text>
             <View style={styles.radioOptionsContainer}>
               <TouchableOpacity
                 style={[
@@ -2401,7 +2194,7 @@ const Rcpage = ({navigation, route}) => {
                 onPress={() => setNoPlateIssued('yes')}
                 disabled={loading}>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#176344', '#176344']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.radioOptionGradient}>
@@ -2431,7 +2224,7 @@ const Rcpage = ({navigation, route}) => {
                 onPress={() => setNoPlateIssued('no')}
                 disabled={loading}>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#176344', '#176344']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.radioOptionGradient}>
@@ -2457,7 +2250,7 @@ const Rcpage = ({navigation, route}) => {
             <View style={{marginTop: 8}}>
               {noPlateIssued === 'yes' ? (
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#CBD9D0', '#CBD9D0']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.inputGradient}>
@@ -2493,27 +2286,12 @@ const Rcpage = ({navigation, route}) => {
                     />
                   )}
                 </LinearGradient>
-              ) : (
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  start={{x: 0, y: 0}}
-                  end={{x: 1, y: 0}}
-                  style={[styles.inputGradient, {marginTop: 4}]}>
-                  <TextInput
-                    style={styles.input}
-                    value={plateNoText}
-                    onChangeText={text => setPlateNoText(text)}
-                    placeholder="Enter plate not issued Why ?"
-                    placeholderTextColor="#666"
-                    editable={!loading}
-                  />
-                </LinearGradient>
-              )}
+              ) : null}
             </View>
           </View>
-          {/* Are Tractor Owner */}
+          {/* Are You Customer? */}
           <View style={styles.radioGroup}>
-            <Text style={styles.radioLabel}>Are Tractor Owner:</Text>
+            <Text style={styles.radioLabel}>Are You Customer?</Text>
             <View style={styles.radioOptionsContainer}>
               <TouchableOpacity
                 style={[
@@ -2523,7 +2301,7 @@ const Rcpage = ({navigation, route}) => {
                 onPress={() => setTractorOwner('yes')}
                 disabled={loading}>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#176344', '#176344']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.radioOptionGradient}>
@@ -2552,7 +2330,7 @@ const Rcpage = ({navigation, route}) => {
                 onPress={() => setTractorOwner('no')}
                 disabled={loading}>
                 <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
+                  colors={['#176344', '#176344']}
                   start={{x: 0, y: 0}}
                   end={{x: 1, y: 0}}
                   style={styles.radioOptionGradient}>
@@ -2580,7 +2358,7 @@ const Rcpage = ({navigation, route}) => {
                 <View style={styles.singleRow}>
                   <View style={styles.fullWidthContainer}>
                     <LinearGradient
-                      colors={['#7E5EA9', '#20AEBC']}
+                      colors={['#CBD9D0', '#CBD9D0']}
                       start={{x: 0, y: 0}}
                       end={{x: 1, y: 0}}
                       style={styles.inputGradient}>
@@ -2602,7 +2380,7 @@ const Rcpage = ({navigation, route}) => {
                 <View style={styles.singleRow}>
                   <View style={styles.fullWidthContainer}>
                     <LinearGradient
-                      colors={['#7E5EA9', '#20AEBC']}
+                      colors={['#CBD9D0', '#CBD9D0']}
                       start={{x: 0, y: 0}}
                       end={{x: 1, y: 0}}
                       style={styles.inputGradient}>
@@ -2627,7 +2405,7 @@ const Rcpage = ({navigation, route}) => {
                 <View style={styles.singleRow}>
                   <View style={styles.fullWidthContainer}>
                     <LinearGradient
-                      colors={['#7E5EA9', '#20AEBC']}
+                      colors={['#CBD9D0', '#CBD9D0']}
                       start={{x: 0, y: 0}}
                       end={{x: 1, y: 0}}
                       style={styles.inputGradient}>
@@ -2654,7 +2432,7 @@ const Rcpage = ({navigation, route}) => {
                 <View style={styles.singleRow}>
                   <View style={styles.fullWidthContainer}>
                     <LinearGradient
-                      colors={['#7E5EA9', '#20AEBC']}
+                      colors={['#CBD9D0', '#CBD9D0']}
                       start={{x: 0, y: 0}}
                       end={{x: 1, y: 0}}
                       style={styles.inputGradient}>
@@ -2680,7 +2458,7 @@ const Rcpage = ({navigation, route}) => {
                 <View style={styles.singleRow}>
                   <View style={styles.fullWidthContainer}>
                     <LinearGradient
-                      colors={['#7E5EA9', '#20AEBC']}
+                      colors={['#CBD9D0', '#CBD9D0']}
                       start={{x: 0, y: 0}}
                       end={{x: 1, y: 0}}
                       style={styles.inputGradient}>
@@ -2712,7 +2490,7 @@ const Rcpage = ({navigation, route}) => {
                     {ownerDetails.ownerRelation === 'Other' && (
                       <View style={{marginTop: 8}}>
                         <LinearGradient
-                          colors={['#7E5EA9', '#20AEBC']}
+                          colors={['#CBD9D0', '#CBD9D0']}
                           start={{x: 0, y: 0}}
                           end={{x: 1, y: 0}}
                           style={styles.inputGradient}>
@@ -2808,28 +2586,6 @@ const Rcpage = ({navigation, route}) => {
 
         {/* Photo and Signatures Section */}
         <View style={styles.photoSignatureSection}>
-          {/* Customer Photo */}
-          <TouchableOpacity
-            style={styles.photoSignatureBox}
-            onPress={() => showImagePickerOptions(setCustomerPhoto)}
-            disabled={loading}>
-            {customerPhoto ? (
-              <Image
-                source={{uri: customerPhoto.uri || customerPhoto}}
-                style={styles.previewImage}
-                resizeMode="contain"
-              />
-            ) : (
-              <>
-                <Icon name="photo-camera" size={35} color="#666" />
-                <Text style={styles.photoSignatureText}>Customer Photo</Text>
-                {isEditMode && (
-                  <Text style={styles.optionalText}>(Optional for update)</Text>
-                )}
-              </>
-            )}
-          </TouchableOpacity>
-
           {/* Customer OTP Verification Status */}
           {renderOtpVerificationBox(
             'customer',
@@ -2880,12 +2636,12 @@ const Rcpage = ({navigation, route}) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
+  container: {backgroundColor: '#F3F6F4', 
     paddingHorizontal: 15,
   },
-  header: {
+  header: {borderBottomWidth: 3, borderBottomColor: '#E6B94C', 
     alignItems: 'center',
-    paddingVertical: 10,
+    paddingVertical: 18,
   },
   companyName: {
     fontSize: 16,
@@ -2917,7 +2673,7 @@ const styles = StyleSheet.create({
   editModeText: {
     fontSize: 12,
     fontFamily: 'Inter_28pt-SemiBold',
-    color: '#7E5EA9',
+    color: '#176344',
   },
   // OTP Status Styles
   otpStatusContainer: {
@@ -2931,7 +2687,7 @@ const styles = StyleSheet.create({
   otpStatusTitle: {
     fontSize: 14,
     fontFamily: 'Inter_28pt-SemiBold',
-    color: '#000',
+    color: '#17382A',
     marginBottom: 10,
     textAlign: 'center',
   },
@@ -2943,7 +2699,7 @@ const styles = StyleSheet.create({
   otpStatusLabel: {
     fontSize: 14,
     fontFamily: 'Inter_28pt-Medium',
-    color: '#000',
+    color: '#17382A',
     width: 100,
   },
   otpStatusBadge: {
@@ -2977,19 +2733,19 @@ const styles = StyleSheet.create({
   otpInfoText: {
     fontSize: 14,
     fontFamily: 'Inter_28pt-Regular',
-    color: '#333',
+    color: '#264A39',
     marginBottom: 20,
     textAlign: 'center',
   },
   otpInput: {
     borderWidth: 1,
-    borderColor: '#7E5EA9',
+    borderColor: '#176344',
     borderRadius: 8,
     padding: 15,
     fontSize: 18,
     textAlign: 'center',
     fontFamily: 'Inter_28pt-Medium',
-    color: '#000',
+    color: '#17382A',
     marginBottom: 15,
     letterSpacing: 5,
   },
@@ -2999,7 +2755,7 @@ const styles = StyleSheet.create({
   },
   otpTimerText: {
     fontSize: 14,
-    color: '#666',
+    color: '#627568',
     fontFamily: 'Inter_28pt-Regular',
   },
   resendButton: {
@@ -3007,11 +2763,11 @@ const styles = StyleSheet.create({
   },
   resendButtonText: {
     fontSize: 14,
-    color: '#7E5EA9',
+    color: '#176344',
     fontFamily: 'Inter_28pt-Medium',
   },
   verifyButton: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 8,
     alignItems: 'center',
@@ -3029,7 +2785,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 14,
-    color: '#666',
+    color: '#627568',
     fontFamily: 'Inter_28pt-Regular',
     marginLeft: 10,
   },
@@ -3040,7 +2796,7 @@ const styles = StyleSheet.create({
   },
   loadingModalText: {
     fontSize: 16,
-    color: '#666',
+    color: '#627568',
     fontFamily: 'Inter_28pt-Regular',
     marginTop: 20,
   },
@@ -3051,14 +2807,14 @@ const styles = StyleSheet.create({
   },
   noModelsText: {
     fontSize: 16,
-    color: '#666',
+    color: '#627568',
     fontFamily: 'Inter_28pt-Regular',
     marginTop: 20,
     textAlign: 'center',
   },
   retryButton: {
     marginTop: 20,
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8,
@@ -3112,7 +2868,7 @@ const styles = StyleSheet.create({
   },
   // Verify and Upload Signature Buttons
   verifySignatureButton: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
     padding: 10,
     borderRadius: 8,
     alignItems: 'center',
@@ -3124,7 +2880,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_28pt-Medium',
   },
   uploadSignatureButton: {
-    backgroundColor: '#20AEBC',
+    backgroundColor: '#176344',
     padding: 10,
     borderRadius: 8,
     alignItems: 'center',
@@ -3163,12 +2919,12 @@ const styles = StyleSheet.create({
   selectedModelText: {
     fontSize: 14,
     fontFamily: 'Inter_28pt-Regular',
-    color: '#000',
+    color: '#17382A',
   },
   placeholderText: {
     fontSize: 14,
     fontFamily: 'Inter_28pt-Regular',
-    color: '#666',
+    color: '#627568',
   },
   dropdownIcon: {
     marginLeft: 8,
@@ -3226,7 +2982,7 @@ const styles = StyleSheet.create({
   modelItemText: {
     fontSize: 14,
     fontFamily: 'Inter_28pt-Regular',
-    color: '#333',
+    color: '#264A39',
   },
   // QR Scanner Styles
   scannerContainer: {
@@ -3269,10 +3025,10 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   radioLabel: {
-    fontSize: 12,
+    fontSize: 15,
     fontFamily: 'Inter_28pt-Medium',
     marginBottom: 8,
-    color: '#000',
+    color: '#17382A',
   },
   radioOptionsContainer: {
     flexDirection: 'row',
@@ -3294,7 +3050,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   radioOptionInnerSelected: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
   },
   radioOptionSelected: {
     // Additional styles for selected state if needed
@@ -3302,7 +3058,7 @@ const styles = StyleSheet.create({
   radioOptionText: {
     fontSize: 12,
     fontFamily: 'Inter_28pt-Medium',
-    color: '#000',
+    color: '#17382A',
   },
   radioOptionTextSelected: {
     color: '#fff',
@@ -3318,7 +3074,7 @@ const styles = StyleSheet.create({
   termsTitle: {
     fontSize: 14.5,
     fontFamily: 'Inter_28pt-SemiBold',
-    color: '#000',
+    color: '#17382A',
     marginBottom: 10,
   },
   termsList: {
@@ -3327,7 +3083,7 @@ const styles = StyleSheet.create({
   termItem: {
     fontSize: 12.5,
     fontFamily: 'Inter_28pt-Regular',
-    color: '#333',
+    color: '#264A39',
     marginBottom: 5,
     lineHeight: 16,
   },
@@ -3354,7 +3110,7 @@ const styles = StyleSheet.create({
   checkboxLabel: {
     fontSize: 14,
     fontFamily: 'Inter_28pt-Medium',
-    color: '#000',
+    color: '#17382A',
   },
   separator: {
     height: 1,
@@ -3393,7 +3149,7 @@ const styles = StyleSheet.create({
   },
   optionalText: {
     fontSize: 10,
-    color: '#666',
+    color: '#627568',
     fontStyle: 'italic',
     marginTop: 2,
   },
@@ -3407,7 +3163,7 @@ const styles = StyleSheet.create({
   },
   submitButton: {
     flex: 1,
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',
@@ -3420,7 +3176,7 @@ const styles = StyleSheet.create({
   },
   homeButton: {
     flex: 1,
-    backgroundColor: '#20AEBC',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',
@@ -3432,7 +3188,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   pdfButton: {
-    backgroundColor: '#7E5EA9',
+    backgroundColor: '#176344',
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',
