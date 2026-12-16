@@ -1,11 +1,11 @@
-name: Build Android PDF Download Test APK
-run-name: PDF Download Android Test APK
+name: Build Android Serial Scanner Test APK
+run-name: Serial Scanner and PDF Android Test APK
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - build/pdf-download-test
+      - build/serial-scanner-test
 
 permissions:
   contents: read
@@ -29,10 +29,11 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Run delivery and shared workspace tests
-        run: npm test -- --runInBand __tests__/deliveryChallanParity.test.js __tests__/webFormOptions.test.js __tests__/webOnlyForms.test.js __tests__/sharedWorkspace.test.js __tests__/workspacePortal.test.js
+        run: npm test -- --runInBand __tests__/deliveryChallanParity.test.js __tests__/webFormOptions.test.js __tests__/webOnlyForms.test.js __tests__/sharedWorkspace.test.js __tests__/workspacePortal.test.js __tests__/workspaceScanner.test.js
       - name: Check changed JS source syntax
         run: |
           node --check android/app/src/main/assets/workspace-android.js
+          node --check android/app/src/main/assets/workspace-scanner.js
           node -e "const babel=require('@babel/core'); const fs=require('fs'); for(const f of ['src/Navigation/RootNavigation.js','src/Screens/Dashboard.js','src/Screens/SharedWorkspaceScreen.js']){ babel.parseSync(fs.readFileSync(f,'utf8'),{filename:f}); console.log(f+' OK'); }"
       - name: Make Gradle executable
         run: chmod +x android/gradlew
@@ -42,5 +43,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RC-App-PDF-Download-Test-APK
+          name: RC-App-Serial-Scanner-Test-APK
           path: android/app/build/outputs/apk/release/*.apk
