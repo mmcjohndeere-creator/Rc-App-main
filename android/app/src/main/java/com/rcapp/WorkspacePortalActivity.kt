@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ClipData
+import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -11,6 +12,7 @@ import android.net.Uri
 import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.provider.MediaStore
 import android.util.Base64
 import android.view.Gravity
@@ -27,6 +29,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.URLUtil
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -244,12 +247,26 @@ class WorkspacePortalActivity : Activity() {
             }
         }
         web.setDownloadListener { url, userAgent, disposition, mimeType, _ ->
-            // Web exports come from the verified same-origin, read-only endpoint.
+            // Fallback if a PDF is initiated by a web download rather than
+            // the shared PDF generator. Blob URLs belong to WebView, not to
+            // Android's HTTP client; read them inside the trusted document.
             val uri = Uri.parse(url)
-            if (!trusted(uri) || uri.path != "/api/export") {
-                if (!url.startsWith("blob:")) showNotice("This download is not available in the workspace.")
-            } else {
+            if (url.startsWith("blob:$HOME") ||
+                url.startsWith("data:application/pdf", ignoreCase = true)) {
+                if (!trusted(Uri.parse(web.url ?: "")) || url.length > MAX_EXPORT_BYTES * 4L / 3L + 256) {
+                    return@setDownloadListener
+                }
+                val filename = safeName(URLUtil.guessFileName(url, disposition, mimeType), ".pdf")
+                web.evaluateJavascript(
+                    "(function(){return !!(window.makrooAndroidDownloadPdf&&window.makrooAndroidDownloadPdf(" +
+                        JSONObject.quote(url) + "," + JSONObject.quote(filename) + "));})()"
+                ) { handled ->
+                    if (handled != "true") toast("Unable to download PDF. Tap Refresh and try again.")
+                }
+            } else if (trusted(uri) && uri.path == "/api/export") {
                 downloadExcel(url, userAgent, disposition, mimeType)
+            } else {
+                showNotice("This download is not available in the workspace.")
             }
         }
     }
@@ -445,7 +462,10 @@ class WorkspacePortalActivity : Activity() {
                     finally { file.delete() }
                     runOnUiThread {
                         exportBusy = false
-                        if (!destroyed) toast(if (ok) "Export saved." else "Unable to save export.")
+                        if (!destroyed) {
+                            if (file.extension == "pdf" && ok) pdfSaved(destination, null)
+                            else toast(if (ok) "Export saved." else "Unable to save export.")
+                        }
                     }
                 }
             }
@@ -477,15 +497,85 @@ class WorkspacePortalActivity : Activity() {
         }
     }
 
+    // Android 10+ supports directly writing a user-requested PDF to shared
+    // Downloads with scoped storage. No storage permission or server write
+    // is needed. On earlier Android versions, or if the Downloads provider
+    // is unavailable, the existing system Save As picker remains available.
+    private fun publishPdf(file: File, filename: String): Uri? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        var destination: Uri? = null
+        return try {
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
+                put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Makroo Motors")
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val uri = contentResolver.insert(
+                MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values
+            ) ?: error("Downloads provider unavailable")
+            destination = uri
+            contentResolver.openOutputStream(uri, "w")?.use { output ->
+                file.inputStream().use { it.copyTo(output) }
+            } ?: error("Missing Downloads output stream")
+            val published = ContentValues().apply {
+                put(MediaStore.MediaColumns.IS_PENDING, 0)
+            }
+            check(contentResolver.update(uri, published, null, null) > 0)
+            uri
+        } catch (_: Exception) {
+            // Clean up only our incomplete, newly-created output.
+            destination?.let { runCatching { contentResolver.delete(it, null, null) } }
+            null
+        }
+    }
+
+    private fun pdfSaved(destination: Uri, filename: String?) {
+        if (destroyed || isFinishing) return
+        AlertDialog.Builder(this)
+            .setTitle("PDF downloaded")
+            .setMessage(if (filename == null) "PDF saved to your selected location."
+                else "$filename\nSaved in Downloads / Makroo Motors.")
+            .setNegativeButton("Done", null)
+            .setPositiveButton("Open PDF") { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(destination, "application/pdf")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    })
+                } catch (_: Exception) {
+                    toast("PDF saved. Open it from your Files app.")
+                }
+            }
+            .show()
+    }
+
     inner class WorkspaceFiles {
         @JavascriptInterface
-        fun savePdf(filename: String, encoded: String) {
-            // Limited capability: never accepts URLs, filesystem paths, sessions,
-            // commands, or arbitrary destinations. A system Save As is explicit.
-            if (encoded.length > (MAX_EXPORT_BYTES * 4L / 3L) + 16) return
+        fun pdfError() {
             runOnUiThread {
-                if (destroyed || exportBusy || !trusted(Uri.parse(web.url ?: ""))) return@runOnUiThread
+                if (!destroyed && trusted(Uri.parse(web.url ?: "")))
+                    toast("Unable to prepare PDF. Please try again.")
+            }
+        }
+
+        @JavascriptInterface
+        fun savePdf(filename: String, encoded: String) {
+            // Limited capability: only bounded, valid PDF data from the
+            // existing authenticated web UI, never a URL or filesystem path.
+            runOnUiThread {
+                if (destroyed || !trusted(Uri.parse(web.url ?: ""))) return@runOnUiThread
+                if (exportBusy) {
+                    toast("A download is already in progress.")
+                    return@runOnUiThread
+                }
+                if (encoded.isEmpty() || encoded.length > (MAX_EXPORT_BYTES * 4L / 3L) + 16) {
+                    toast("PDF is empty or too large to download.")
+                    return@runOnUiThread
+                }
                 exportBusy = true
+                toast("Downloading PDF…")
+                val name = safeName(filename, ".pdf")
                 io.execute {
                     var file: File? = null
                     try {
@@ -495,10 +585,19 @@ class WorkspacePortalActivity : Activity() {
                         val created = File.createTempFile("workspace-export-", ".pdf", cacheDir)
                         file = created
                         created.writeBytes(bytes)
-                        chooseExport(created, safeName(filename, ".pdf"), "application/pdf")
+                        val destination = publishPdf(created, name)
+                        if (destination != null) {
+                            created.delete()
+                            runOnUiThread {
+                                exportBusy = false
+                                pdfSaved(destination, name)
+                            }
+                        } else {
+                            chooseExport(created, name, "application/pdf")
+                        }
                     } catch (_: Exception) {
                         file?.delete()
-                        runOnUiThread { exportBusy = false; toast("Unable to prepare PDF.") }
+                        runOnUiThread { exportBusy = false; toast("Unable to download PDF.") }
                     }
                 }
             }
