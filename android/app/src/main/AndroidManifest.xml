@@ -37,6 +37,10 @@
           android:resource="@xml/workspace_camera_paths" />
       </provider>
       <activity
+        android:name=".WorkspaceScannerActivity"
+        android:exported="false"
+        android:screenOrientation="portrait" />
+      <activity
         android:name=".WorkspacePortalActivity"
         android:exported="false"
         android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
