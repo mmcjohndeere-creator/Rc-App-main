@@ -40,24 +40,86 @@
     }) || !!document.querySelector('dialog[open]');
   };
 
-  // Normal PDF creation remains the web app's existing function. Android
-  // WebView cannot use a browser blob download directly, so transfer the
-  // already-generated PDF to an explicit native Save As picker.
+  // Keep the existing web PDF generator and approval checks. The shared
+  // downloadWorkspacePdf function receives the finished PDF before the web
+  // app creates (and soon revokes) a temporary browser-only blob URL.
+  const maxPdfBytes = 24 * 1024 * 1024;
+  function bridgeReady() {
+    return !shell.hidden && typeof window.MakrooWorkspaceFiles?.savePdf === 'function';
+  }
+
+  function reportPdfError() {
+    const bridge = window.MakrooWorkspaceFiles;
+    if (typeof bridge?.pdfError === 'function') bridge.pdfError();
+    else window.alert('Unable to download PDF. Please try again.');
+  }
+
+  function transferPdf(blob, filename) {
+    const mime = (blob.type || '').split(';')[0].toLowerCase();
+    if (!blob.size || blob.size > maxPdfBytes ||
+        (mime && mime !== 'application/pdf' && mime !== 'application/octet-stream')) {
+      return Promise.reject(new Error('Invalid or oversized PDF'));
+    }
+    return new Promise(function (resolve, reject) {
+      const reader = new FileReader();
+      reader.onload = function () {
+        const result = String(reader.result);
+        const comma = result.indexOf(',');
+        if (comma < 0 || !result.substring(0, comma).endsWith(';base64')) {
+          reject(new Error('Unable to encode PDF'));
+        } else {
+          resolve(result.substring(comma + 1));
+        }
+      };
+      reader.onerror = reject;
+      reader.onabort = reject;
+      reader.readAsDataURL(blob);
+    }).then(function (encoded) {
+      if (!bridgeReady()) throw new Error('Workspace is no longer active');
+      window.MakrooWorkspaceFiles.savePdf(filename, encoded);
+    });
+  }
+
+  const originalDownload = window.downloadWorkspacePdf;
+  if (typeof originalDownload === 'function') {
+    window.downloadWorkspacePdf = function (pdf, filename) {
+      if (!bridgeReady() || typeof filename !== 'string' || !/\.pdf$/i.test(filename)) {
+        return originalDownload.apply(this, arguments);
+      }
+      // The same Blob constructor used by the web app preserves its exact
+      // generated document bytes, including photos and verification details.
+      try {
+        return transferPdf(new Blob([pdf], {type:'application/pdf'}), filename)
+          .catch(reportPdfError);
+      } catch (_) {
+        reportPdfError();
+      }
+    };
+  }
+
+  // Fallback for other PDF-producing controls and future web UI updates.
+  // Only local same-origin blobs or explicit PDF data URLs are accepted.
+  function isLocalPdfUrl(url) {
+    return typeof url === 'string' &&
+      (url.startsWith('blob:https://app.makroomotors.com/') ||
+       /^data:application\/pdf(?:;[^,]*)?,/i.test(url));
+  }
+
+  window.makrooAndroidDownloadPdf = function (url, filename) {
+    if (!bridgeReady() || !isLocalPdfUrl(url) ||
+        typeof filename !== 'string' || !/\.pdf$/i.test(filename)) return false;
+    fetch(url).then(function (response) {
+      if (!response.ok) throw new Error('Unable to read PDF');
+      return response.blob();
+    }).then(function (blob) {
+      return transferPdf(blob, filename);
+    }).catch(reportPdfError);
+    return true;
+  };
+
   document.addEventListener('click', function (event) {
     const link = event.target.closest && event.target.closest('a[download]');
-    if (!link || !link.href.startsWith('blob:https://app.makroomotors.com/') ||
-        !/\.pdf$/i.test(link.download || '') || !window.MakrooWorkspaceFiles) return;
+    if (!link || !window.makrooAndroidDownloadPdf(link.href, link.download || '')) return;
     event.preventDefault();
-    fetch(link.href).then(function (response) { return response.blob(); }).then(function (blob) {
-      if (blob.size > 24 * 1024 * 1024 || blob.type !== 'application/pdf') throw new Error('Unsupported PDF');
-      return new Promise(function (resolve, reject) {
-        const reader = new FileReader();
-        reader.onload = function () { resolve(String(reader.result).split(',')[1]); };
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    }).then(function (encoded) {
-      window.MakrooWorkspaceFiles.savePdf(link.download, encoded);
-    }).catch(function () { window.alert('Unable to prepare PDF. Please try again.'); });
   }, true);
 })(__MAKROO_MODULE__);
