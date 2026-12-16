@@ -22,6 +22,8 @@ import LinearGradient from 'react-native-linear-gradient';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import axios from 'axios';
+import PdiWebOptions from '../Components/PdiWebOptions';
+import {readPdiOptions, validatePdiOptions, appendPdiOptions} from '../utils/pdiWebOptions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Camera} from 'react-native-camera-kit';
 
@@ -56,6 +58,7 @@ const Pdiinternalpage = ({navigation, route}) => {
 
   // Form data state
   const [formData, setFormData] = useState({
+    ...readPdiOptions(),
     inspector_name: '',
     tire_make: '',
     tire_make_other: '',
@@ -302,6 +305,7 @@ const Pdiinternalpage = ({navigation, route}) => {
   const populateFormData = data => {
     // Basic form data
     setFormData({
+      ...readPdiOptions(data),
       inspector_name: data.inspector_name || '',
       tire_make: data.tire_make || '',
       tire_make_other: data.tire_make_other || '',
@@ -687,6 +691,11 @@ const Pdiinternalpage = ({navigation, route}) => {
 
   // Validate Form for Update
   const validateForm = () => {
+    const webError = validatePdiOptions(formData, true);
+    if (webError) {
+      Alert.alert('Validation Error', webError);
+      return false;
+    }
     const requiredFields = [
       'inspector_name',
       'tractor_model',
@@ -744,6 +753,7 @@ const Pdiinternalpage = ({navigation, route}) => {
 
   const prepareFormData = () => {
     const formDataToSend = new FormData();
+    appendPdiOptions(formDataToSend, formData);
 
     formDataToSend.append('id', existingFormId.toString());
     formDataToSend.append('form_no', existingFormNo);
@@ -1439,6 +1449,28 @@ const Pdiinternalpage = ({navigation, route}) => {
 
         {/* Form Fields */}
         <View style={styles.formContainer}>
+          <PdiWebOptions
+            section="checks"
+            form={formData}
+            onChange={handleInputChange}
+            setForm={setFormData}
+            editable={isEditMode && !loading}
+          />
+          <PdiWebOptions
+            section="photos"
+            form={formData}
+            onChange={handleInputChange}
+            setForm={setFormData}
+            editable={isEditMode && !loading}
+          />
+          <PdiWebOptions
+            section="delivery"
+            form={formData}
+            onChange={handleInputChange}
+            setForm={setFormData}
+            editable={isEditMode && !loading}
+          />
+
           {/* Inspector Name */}
           <View style={styles.singleRow}>
             <Text style={styles.fieldLabel}>Inspector Name</Text>
@@ -3133,3 +3165,4 @@ const styles = StyleSheet.create({
 });
 
 export default Pdiinternalpage;
+

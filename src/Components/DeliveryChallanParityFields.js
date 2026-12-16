@@ -1,6 +1,6 @@
 import React from 'react';
 import {View, Text, TextInput, TouchableOpacity, StyleSheet} from 'react-native';
-import {rotavatorModels} from '../utils/deliveryChallanParity';
+import {rotavatorModels, financeLabel, financeValues} from '../utils/deliveryChallanParity';
 
 // Separate from the existing signatures, approval, and OTP UI.
 export default function DeliveryChallanParityFields({
@@ -27,7 +27,7 @@ export default function DeliveryChallanParityFields({
     </View>
   );
 
-  const choices = (key, label, options) => (
+  const choices = (key, label, options, value = form[key], select = option => onChange(key, option)) => (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       {editable ? (
@@ -36,21 +36,38 @@ export default function DeliveryChallanParityFields({
             <TouchableOpacity
               key={option}
               accessibilityRole="button"
-              accessibilityState={{selected: form[key] === option}}
-              onPress={() => onChange(key, option)}
-              style={[styles.choice, form[key] === option && styles.selected]}>
-              <Text style={form[key] === option ? styles.selectedText : styles.choiceText}>
+              accessibilityState={{selected: value === option}}
+              onPress={() => select(option)}
+              style={[styles.choice, value === option && styles.selected]}>
+              <Text style={value === option ? styles.selectedText : styles.choiceText}>
                 {option}
               </Text>
             </TouchableOpacity>
           ))}
         </View>
       ) : (
-        <Text style={styles.input}>{form[key] || 'Not provided'}</Text>
+        <Text style={styles.input}>{value || 'Not provided'}</Text>
       )}
     </View>
   );
 
+  if (section === 'finance') {
+    const choice = form.hypothecationChoice;
+    return <View>
+      {choices('hypothecationChoice','Vehicle Hypothecation',['Yes','No'],choice,option=>{
+        onChange('hypothecationChoice',option);
+        if(option==='No') {onChange('hypothecation','Nil');onChange('hypothecationOther','');}
+        else if(form.hypothecation==='Nil') onChange('hypothecation','');
+      })}
+      {choice==='Yes' && <>
+        {choices('hypothecation','Finance Provider',['JKB','JDF','Other'],financeLabel(form.hypothecation),option=>{
+          onChange('hypothecation',financeValues[option]);
+          if(option!=='Other') onChange('hypothecationOther','');
+        })}
+        {form.hypothecation==='Other' && input('hypothecationOther','Finance Provider Name')}
+      </>}
+    </View>;
+  }
   if (section === 'address') {
     return (
       <View>
@@ -80,11 +97,12 @@ export default function DeliveryChallanParityFields({
       {choices('withImplement', 'Tractor with Implement', ['Yes', 'No'])}
       {form.withImplement === 'Yes' && (
         <>
-          {choices('implementType', 'Implement Type', ['Rotavator', 'Cultivator', 'Both'])}
-          {['Rotavator', 'Both'].includes(form.implementType) && (
+          {choices('implementType', 'Implement Type', ['GreenSystem Rotavator', 'Cultivator', 'Both'])}
+          {['Cultivator','Both'].includes(form.implementType) && choices('cultivatorConfirmed','Cultivator Issued',['Yes'])}
+          {['GreenSystem Rotavator', 'Both'].includes(form.implementType) && (
             <>
               {choices('rotavatorModel', 'Rotavator Model', rotavatorModels)}
-              {input('rotavatorModel', 'Rotavator Model (custom)')}
+              {editable && input('rotavatorModel', 'Rotavator Model (custom)')}
             </>
           )}
         </>

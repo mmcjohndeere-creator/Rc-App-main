@@ -22,6 +22,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import axios from 'axios';
+import EntryByField from '../Components/EntryByField';
 import DeliveryChallanParityFields from '../Components/DeliveryChallanParityFields';
 import {readParityFields, appendParityFields, validateParityFields} from '../utils/deliveryChallanParity';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -1359,6 +1360,8 @@ const Dcinternalpage = ({navigation, route}) => {
           </LinearGradient>
         </View>
 
+        <EntryByField value={formData.challanCreatedBy} onChange={text => handleInputChange('challanCreatedBy', text)} editable={isEditMode && !loading}/>
+
         <DeliveryChallanParityFields
           section="delivery"
           form={formData}
@@ -1509,24 +1512,6 @@ const Dcinternalpage = ({navigation, route}) => {
         {/* Customer Details Heading */}
         <Text style={styles.sectionHeading}>Customer Details</Text>
 
-        {/* Challan Created By */}
-        <View style={styles.inputRow}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.fieldLabel}>Challan Created By</Text>
-            <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 0}}
-              style={styles.inputGradient}>
-              {renderInputField(
-                formData.challanCreatedBy,
-                text => handleInputChange('challanCreatedBy', text),
-                'Challan Created By',
-              )}
-            </LinearGradient>
-          </View>
-        </View>
-
         {/* Customer Name & Parentage */}
         <View style={styles.inputRow}>
           <View style={styles.inputContainer}>
@@ -1580,45 +1565,9 @@ const Dcinternalpage = ({navigation, route}) => {
           </View>
         </View>
 
-        {/* Hypothecation */}
-        <View style={styles.inputRow}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.fieldLabel}>Hypothecation</Text>
-            <LinearGradient
-              colors={['#7E5EA9', '#20AEBC']}
-              start={{x: 0, y: 0}}
-              end={{x: 1, y: 0}}
-              style={styles.inputGradient}>
-              {renderDropdownField(
-                formData.hypothecation,
-                () => setShowHypothecationDropdown(true),
-                'Select Hypothecation',
-              )}
-            </LinearGradient>
-          </View>
-        </View>
+        <DeliveryChallanParityFields section="finance" form={formData} onChange={handleInputChange} editable={isEditMode && !loading}/>
 
-        {/* Hypothecation Other - Conditionally Rendered */}
-        {formData.hypothecation === 'Other' && (
-          <View style={styles.inputRow}>
-            <View style={styles.fullWidthInputContainer}>
-              <Text style={styles.fieldLabel}>Hypothecation Details</Text>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                start={{x: 0, y: 0}}
-                end={{x: 1, y: 0}}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.hypothecationOther,
-                  text => handleInputChange('hypothecationOther', text),
-                  'Enter Other Hypothecation',
-                )}
-              </LinearGradient>
-            </View>
-          </View>
-        )}
-
-        {/* Mobile No */}
+            {/* Mobile No */}
         <View style={styles.inputRow}>
           <View style={styles.inputContainer}>
             <Text style={styles.fieldLabel}>Mobile No</Text>
@@ -2294,17 +2243,17 @@ const Dcinternalpage = ({navigation, route}) => {
           {renderAccessoryItem('cultivator', 'Cultivator Issued')}
           {renderAccessoryItem('leveler', 'Leveler Issued')}
           {renderAccessoryItem('rallyFenderSeats', 'Rally Fender Seats Issued')}
-          {renderAccessoryItem('weightsRear', 'Weights Rear Issued')}
+          {renderAccessoryItem('weightsRear', 'Rear Weights Issued')}
           {renderAccessoryItem('waterTanker', 'Water Tanker Issued')}
-          {renderAccessoryItem('trolly', 'Trolly Issued')}
-          {renderAccessoryItem('weightFront', 'Weight Front Issued')}
+          {renderAccessoryItem('trolly', 'Trolley Issued')}
+          {renderAccessoryItem('weightFront', 'Front Weights Issued')}
           {renderAccessoryItem('rearTowingHook', 'Rear Towing Hook Issued')}
           {renderAccessoryItem('hood', 'Hood Issued')}
-          {renderAccessoryItem('ptoPully', 'PTO Pully Issued')}
+          {renderAccessoryItem('ptoPully', 'PTO Pulley Issued')}
           {renderAccessoryItem('drawbar', 'Drawbar Issued')}
           {renderAccessoryItem('cageWheels', 'Cage Wheels Issued')}
           {renderAccessoryItem('tool', 'Tool Issued')}
-          {renderAccessoryItem('toplink', 'Top Link Issued')}
+          {renderAccessoryItem('toplink', 'Toplink Issued')}
         </View>
 
         {/* Terms and Conditions */}

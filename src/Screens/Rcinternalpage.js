@@ -22,6 +22,11 @@ import LinearGradient from 'react-native-linear-gradient';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import axios from 'axios';
+import EntryByField from '../Components/EntryByField';
+import {financeLabel} from '../utils/deliveryChallanParity';
+import RcWebOptions from '../Components/RcWebOptions';
+import FormPhotoOptions, {readFormPhotos, appendFormPhotos} from '../Components/FormPhotoOptions';
+import {readRcOptions, validateRcOptions, appendRcOptions} from '../utils/rcWebOptions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Camera } from 'react-native-camera-kit';
 
@@ -85,6 +90,8 @@ const Rcinternalpage = ({navigation, route}) => {
   const [paymentRemarks, setPaymentRemarks] = useState('');
 
   const [formData, setFormData] = useState({
+    ...readRcOptions(),
+    webPhotos: readFormPhotos({}, ['rc_front_photo','rc_back_photo','receiver_photo']),
     employeeName: '',
     customerName: '',
     percentage: '',
@@ -196,6 +203,8 @@ const Rcinternalpage = ({navigation, route}) => {
   const populateFormData = (data) => {
     // Basic form data
     setFormData({
+      ...readRcOptions(data),
+            webPhotos: readFormPhotos(data, ['rc_front_photo','rc_back_photo','receiver_photo']),
       employeeName: data.employee_name || '',
       customerName: data.customer_name || '',
       percentage: data.percentage || '',
@@ -553,6 +562,11 @@ const Rcinternalpage = ({navigation, route}) => {
 
   // Validate Form for Update
   const validateForm = () => {
+    const webError = validateRcOptions(formData, true);
+    if (webError) {
+      Alert.alert('Validation Error', webError);
+      return false;
+    }
     const requiredFields = [
       'employeeName', 'customerName', 'percentage', 'address', 
       'mobileNo', 'registrationNo', 'tractorModel',
@@ -677,6 +691,8 @@ const Rcinternalpage = ({navigation, route}) => {
 
   const prepareFormData = () => {
     const formDataToSend = new FormData();
+    appendRcOptions(formDataToSend, formData);
+    appendFormPhotos(formDataToSend, formData, tractorOwner === 'no' ? ['rc_front_photo','rc_back_photo','receiver_photo'] : ['rc_front_photo','rc_back_photo']);
 
     formDataToSend.append('id', existingFormId.toString());
     formDataToSend.append('form_no', existingFormNo);
@@ -875,7 +891,7 @@ const Rcinternalpage = ({navigation, route}) => {
     <TouchableOpacity
       style={styles.modelItem}
       onPress={() => handleHypoSelect(item)}>
-      <Text style={styles.modelItemText}>{item}</Text>
+      <Text style={styles.modelItemText}>{financeLabel(item)}</Text>
     </TouchableOpacity>
   );
 
@@ -1123,22 +1139,12 @@ const Rcinternalpage = ({navigation, route}) => {
         </View>
 
         <View style={styles.formContainer}>
-          <View style={styles.singleRow}>
-            <Text style={styles.fieldLabel}>Employee Name</Text>
-            <View style={styles.fullWidthContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                start={{x: 0, y: 0}}
-                end={{x: 1, y: 0}}
-                style={styles.inputGradient}>
-                {renderInputField(
-                  formData.employeeName,
-                  (text) => handleInputChange('employeeName', text),
-                  'Enter employee name'
-                )}
-              </LinearGradient>
-            </View>
-          </View>
+          <RcWebOptions section="link" form={formData} onChange={handleInputChange} editable={false} canLink={false}/>
+          <RcWebOptions section="dates" form={formData} onChange={handleInputChange} editable={isEditMode && !loading} canLink={false}/>
+          {tractorOwner === 'no' && <FormPhotoOptions form={formData} setForm={setFormData} editable={isEditMode && !loading} fields={[["receiver_photo","Photo of Responsible Person"]]}/>}
+          <FormPhotoOptions form={formData} setForm={setFormData} editable={isEditMode && !loading} fields={[['rc_front_photo','RC Front Photo'],['rc_back_photo','RC Back Photo']]}/>
+
+          <EntryByField value={formData.employeeName} onChange={text => handleInputChange('employeeName',text)} editable={isEditMode && !loading}/>
 
           <View style={styles.singleRow}>
             <Text style={styles.fieldLabel}>Customer Name</Text>

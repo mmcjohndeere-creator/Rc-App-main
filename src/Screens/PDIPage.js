@@ -21,6 +21,8 @@ import LinearGradient from 'react-native-linear-gradient';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import axios from 'axios';
+import PdiWebOptions from '../Components/PdiWebOptions';
+import {readPdiOptions, validatePdiOptions, appendPdiOptions} from '../utils/pdiWebOptions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Camera} from 'react-native-camera-kit';
 
@@ -71,6 +73,7 @@ const PDIpage = ({navigation, route}) => {
   const [loadingModels, setLoadingModels] = useState(false);
 
   const [formData, setFormData] = useState({
+    ...readPdiOptions(),
     inspector_name: '',
     tire_make: '',
     tire_make_other: '',
@@ -237,6 +240,7 @@ const PDIpage = ({navigation, route}) => {
 
           // Pre-populate form data with exact API field names
           setFormData({
+            ...readPdiOptions(editData),
             inspector_name: editData.inspector_name || '',
             tire_make: editData.tire_make || '',
             tire_make_other: editData.tire_make_other || '',
@@ -853,6 +857,11 @@ const PDIpage = ({navigation, route}) => {
   };
 
   const validateForm = () => {
+    const webError = validatePdiOptions(formData, isEditMode);
+    if (webError) {
+      Alert.alert('Validation Error', webError);
+      return false;
+    }
     const requiredFields = [
       'inspector_name',
       'tractor_model',
@@ -944,6 +953,7 @@ const PDIpage = ({navigation, route}) => {
 
   const prepareFormData = () => {
     const formDataToSend = new FormData();
+    appendPdiOptions(formDataToSend, formData);
 
     // For updates, use PUT method and include ID
     if (isEditMode && existingFormId) {
@@ -1266,6 +1276,7 @@ const PDIpage = ({navigation, route}) => {
               } else {
                 // Reset form for new entry
                 setFormData({
+                  ...readPdiOptions(),
                   inspector_name: '',
                   tire_make: '',
                   tire_make_other: '',
@@ -1697,6 +1708,28 @@ const PDIpage = ({navigation, route}) => {
 
         {/* Form Fields */}
         <View style={styles.formContainer}>
+          <PdiWebOptions
+            section="checks"
+            form={formData}
+            onChange={handleInputChange}
+            setForm={setFormData}
+            editable={!loading}
+          />
+          <PdiWebOptions
+            section="photos"
+            form={formData}
+            onChange={handleInputChange}
+            setForm={setFormData}
+            editable={!loading}
+          />
+          <PdiWebOptions
+            section="delivery"
+            form={formData}
+            onChange={handleInputChange}
+            setForm={setFormData}
+            editable={!loading}
+          />
+
           {/* Inspector + Date */}
           <View style={styles.row}>
             <View style={styles.inputContainer}>

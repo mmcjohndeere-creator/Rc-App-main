@@ -21,6 +21,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import axios from 'axios';
+import EntryByField from '../Components/EntryByField';
 import DeliveryChallanParityFields from '../Components/DeliveryChallanParityFields';
 import {readParityFields, appendParityFields, validateParityFields} from '../utils/deliveryChallanParity';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -958,7 +959,7 @@ const DeliveryChallan = ({navigation, route}) => {
   };
 
   const validateForm = () => {
-    const parityError = validateParityFields(formData);
+    const parityError = validateParityFields(formData, isEditMode);
     if (parityError) {
       Alert.alert('Validation Error', parityError);
       return false;
@@ -1764,6 +1765,8 @@ const DeliveryChallan = ({navigation, route}) => {
           </LinearGradient>
         </View>
 
+        <EntryByField value={formData.challanCreatedBy} onChange={text => handleInputChange('challanCreatedBy', text)} editable={!loading}/>
+
         <DeliveryChallanParityFields
           section="delivery"
           form={formData}
@@ -1949,29 +1952,8 @@ const DeliveryChallan = ({navigation, route}) => {
         )}
 
         {/* Customer Details Heading - Conditionally Rendered */}
-        {shouldShowCustomerDetails && (
-          <>
-            <Text style={styles.sectionHeading}>Customer Details</Text>
-
-            {/* Challan Created By */}
-            <View style={styles.inputRow}>
-              <View style={styles.inputContainer}>
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  style={styles.inputGradient}>
-                  <TextInput
-                    style={styles.textInput}
-                    value={formData.challanCreatedBy}
-                    onChangeText={text =>
-                      handleInputChange('challanCreatedBy', text)
-                    }
-                    placeholder="Challan Created By"
-                    placeholderTextColor="#666"
-                    editable={!loading}
-                  />
-                </LinearGradient>
-              </View>
-            </View>
+        <>
+            <Text style={styles.sectionHeading}>Registered Customer Details</Text>
 
             {/* Customer Name & Parentage */}
             <View style={styles.inputRow}>
@@ -2028,51 +2010,7 @@ const DeliveryChallan = ({navigation, route}) => {
               </View>
             </View>
 
-            {/* Hypothecation */}
-            <View style={styles.inputRow}>
-              <View style={styles.inputContainer}>
-                <LinearGradient
-                  colors={['#7E5EA9', '#20AEBC']}
-                  style={styles.inputGradient}>
-                  <TouchableOpacity
-                    style={styles.dropdownInput}
-                    onPress={() => setShowHypothecationDropdown(true)}
-                    disabled={loading}>
-                    <Text
-                      style={
-                        formData.hypothecation
-                          ? styles.selectedText
-                          : styles.placeholderText
-                      }>
-                      {formData.hypothecation || 'Select Hypothecation'}
-                    </Text>
-                    <Icon name="keyboard-arrow-down" size={24} color="#666" />
-                  </TouchableOpacity>
-                </LinearGradient>
-              </View>
-            </View>
-
-            {/* Hypothecation Other */}
-            {formData.hypothecation === 'Other' && (
-              <View style={styles.inputRow}>
-                <View style={styles.fullWidthInputContainer}>
-                  <LinearGradient
-                    colors={['#7E5EA9', '#20AEBC']}
-                    style={styles.inputGradient}>
-                    <TextInput
-                      style={styles.textInput}
-                      value={formData.hypothecationOther}
-                      onChangeText={text =>
-                        handleInputChange('hypothecationOther', text)
-                      }
-                      placeholder="Enter Other Hypothecation"
-                      placeholderTextColor="#666"
-                      editable={!loading}
-                    />
-                  </LinearGradient>
-                </View>
-              </View>
-            )}
+            <DeliveryChallanParityFields section="finance" form={formData} onChange={handleInputChange} editable={!loading}/>
 
             {/* Mobile No */}
             <View style={styles.inputRow}>
@@ -2093,6 +2031,7 @@ const DeliveryChallan = ({navigation, route}) => {
               </View>
             </View>
 
+            {shouldShowCustomerDetails && <>
             {/* Are You Customer? */}
             <View style={styles.radioSection}>
               <Text style={styles.radioLabel}>Are You Customer?</Text>
@@ -2264,8 +2203,8 @@ const DeliveryChallan = ({navigation, route}) => {
                 )}
               </View>
             )}
+            </>}
           </>
-        )}
 
         <DeliveryChallanParityFields
           section="address"
@@ -2882,10 +2821,7 @@ const DeliveryChallan = ({navigation, route}) => {
                 </View>
               </LinearGradient>
               <Text style={styles.accessoryText}>
-                {accessory
-                  .replace(/([A-Z])/g, ' $1')
-                  .replace(/^./, str => str.toUpperCase())}{' '}
-                Issued
+                {({weightsRear:'Rear Weights',trolly:'Trolley',weightFront:'Front Weights',ptoPully:'PTO Pulley',toplink:'Toplink'})[accessory] || accessory.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())} Issued
               </Text>
             </TouchableOpacity>
           ))}

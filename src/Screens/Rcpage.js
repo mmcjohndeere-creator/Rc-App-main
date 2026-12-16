@@ -22,6 +22,11 @@ import LinearGradient from 'react-native-linear-gradient';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import axios from 'axios';
+import EntryByField from '../Components/EntryByField';
+import {financeLabel} from '../utils/deliveryChallanParity';
+import RcWebOptions from '../Components/RcWebOptions';
+import FormPhotoOptions, {readFormPhotos, appendFormPhotos} from '../Components/FormPhotoOptions';
+import {readRcOptions, validateRcOptions, appendRcOptions} from '../utils/rcWebOptions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Camera} from 'react-native-camera-kit';
 
@@ -107,6 +112,8 @@ const Rcpage = ({navigation, route}) => {
   const [paymentRemarks, setPaymentRemarks] = useState('');
 
   const [formData, setFormData] = useState({
+    ...readRcOptions(),
+    webPhotos: readFormPhotos({}, ['receiver_photo']),
     employeeName: '',
     customerName: '',
     percentage: '',
@@ -155,6 +162,8 @@ const Rcpage = ({navigation, route}) => {
 
           // Pre-populate form data
           setFormData({
+            ...readRcOptions(editData),
+            webPhotos: readFormPhotos(editData, ['receiver_photo']),
             employeeName: editData.employee_name || '',
             customerName: editData.customer_name || '',
             percentage: editData.percentage || '',
@@ -847,6 +856,11 @@ const Rcpage = ({navigation, route}) => {
   };
 
   const validateForm = () => {
+    const webError = validateRcOptions(formData, isEditMode);
+    if (webError) {
+      Alert.alert('Validation Error', webError);
+      return false;
+    }
     const requiredFields = [
       'employeeName',
       'customerName',
@@ -1061,6 +1075,8 @@ const Rcpage = ({navigation, route}) => {
 
   const prepareFormData = () => {
     const formDataToSend = new FormData();
+    appendRcOptions(formDataToSend, formData);
+    appendFormPhotos(formDataToSend, formData, tractorOwner === 'no' ? ['receiver_photo'] : []);
 
     // For updates, use POST method and include ID
     if (isEditMode && existingFormId) {
@@ -1333,6 +1349,8 @@ const Rcpage = ({navigation, route}) => {
 
   const resetForm = () => {
     setFormData({
+      ...readRcOptions(),
+      webPhotos: readFormPhotos({}, ['receiver_photo']),
       employeeName: '',
       customerName: '',
       percentage: '',
@@ -1401,7 +1419,7 @@ const Rcpage = ({navigation, route}) => {
     <TouchableOpacity
       style={styles.modelItem}
       onPress={() => handleHypoSelect(item)}>
-      <Text style={styles.modelItemText}>{item}</Text>
+      <Text style={styles.modelItemText}>{financeLabel(item)}</Text>
     </TouchableOpacity>
   );
 
@@ -1671,25 +1689,23 @@ const Rcpage = ({navigation, route}) => {
 
         {/* Form Fields */}
         <View style={styles.formContainer}>
-          {/* Employee Name - Single Row */}
-          <View style={styles.singleRow}>
-            <View style={styles.fullWidthContainer}>
-              <LinearGradient
-                colors={['#7E5EA9', '#20AEBC']}
-                start={{x: 0, y: 0}}
-                end={{x: 1, y: 0}}
-                style={styles.inputGradient}>
-                <TextInput
-                  style={styles.input}
-                  value={formData.employeeName}
-                  onChangeText={text => handleInputChange('employeeName', text)}
-                  placeholder="Employee name"
-                  placeholderTextColor="#666"
-                  editable={!loading}
-                />
-              </LinearGradient>
-            </View>
-          </View>
+        <EntryByField value={formData.employeeName} onChange={text => handleInputChange('employeeName', text)} editable={!loading}/>
+
+
+          <RcWebOptions
+            section="link"
+            form={formData}
+            onChange={handleInputChange}
+            editable={!loading}
+            userId={userId}
+            canLink={!!userId && !loading && !isEditMode && !showCustomerOtpModal && !showManagerOtpModal && !sendingCustomerOtp && !sendingManagerOtp && (!customerPhoneForOtp || !formData.mobileNo) && !customerOtpVerified && !managerOtpVerified}
+            onLink={(linked, other) => {
+              setFormData(prev => ({...prev, ...linked}));
+              setHypothecationOther(other);
+            }}
+          />
+          <RcWebOptions section="dates" form={formData} onChange={handleInputChange} editable={!loading} canLink={false}/>
+          {tractorOwner === 'no' && <FormPhotoOptions form={formData} setForm={setFormData} editable={!loading} fields={[["receiver_photo","Photo of Responsible Person"]]}/>}
 
           {/* Customer Name - Single Row */}
           <View style={styles.singleRow}>
@@ -1705,7 +1721,7 @@ const Rcpage = ({navigation, route}) => {
                   onChangeText={text => handleInputChange('customerName', text)}
                   placeholder="Customer name"
                   placeholderTextColor="#666"
-                  editable={!loading}
+                  editable={!loading && !formData.deliveredChallan}
                 />
               </LinearGradient>
             </View>
@@ -1725,7 +1741,7 @@ const Rcpage = ({navigation, route}) => {
                   onChangeText={handlePercentageChange}
                   placeholder="Parentage"
                   placeholderTextColor="#666"
-                  editable={!loading}
+                  editable={!loading && !formData.deliveredChallan}
                 />
               </LinearGradient>
             </View>
@@ -1745,7 +1761,7 @@ const Rcpage = ({navigation, route}) => {
                   onChangeText={text => handleInputChange('address', text)}
                   placeholder="Address"
                   placeholderTextColor="#666"
-                  editable={!loading}
+                  editable={!loading && !formData.deliveredChallan}
                   multiline={true}
                   numberOfLines={2}
                 />
@@ -1768,7 +1784,7 @@ const Rcpage = ({navigation, route}) => {
                   placeholder="Mobile No."
                   placeholderTextColor="#666"
                   keyboardType="phone-pad"
-                  editable={!loading}
+                  editable={!loading && !formData.deliveredChallan}
                 />
               </LinearGradient>
             </View>
@@ -1921,7 +1937,7 @@ const Rcpage = ({navigation, route}) => {
                 <TouchableOpacity
                   style={styles.input}
                   onPress={() => setShowModelDropdown(true)}
-                  disabled={loading || loadingModels}>
+                  disabled={loading || loadingModels || !!formData.deliveredChallan}>
                   {loadingModels ? (
                     <View style={styles.loadingContainer}>
                       <ActivityIndicator size="small" color="#7E5EA9" />
@@ -2014,7 +2030,7 @@ const Rcpage = ({navigation, route}) => {
                     {formData.hypothecation
                       ? formData.hypothecation === 'Other'
                         ? 'Other'
-                        : formData.hypothecation
+                        : financeLabel(formData.hypothecation)
                       : 'Select Hypothecation'}
                   </Text>
                   <Icon
@@ -2063,12 +2079,12 @@ const Rcpage = ({navigation, route}) => {
                     onChangeText={text => handleInputChange('chassisNo', text)}
                     placeholder="Chassis No."
                     placeholderTextColor="#666"
-                    editable={!loading}
+                    editable={!loading && !formData.deliveredChallan}
                   />
                   <TouchableOpacity
                     onPress={handleChassisScanPress}
                     style={styles.iconButton}
-                    disabled={loading}>
+                    disabled={loading || !!formData.deliveredChallan}>
                     <Icon name="qr-code-scanner" size={20} color="#666" />
                   </TouchableOpacity>
                 </View>
@@ -2091,12 +2107,12 @@ const Rcpage = ({navigation, route}) => {
                     onChangeText={text => handleInputChange('engineNo', text)}
                     placeholder="Engine No."
                     placeholderTextColor="#666"
-                    editable={!loading}
+                    editable={!loading && !formData.deliveredChallan}
                   />
                   <TouchableOpacity
                     onPress={handleEngineScanPress}
                     style={styles.iconButton}
-                    disabled={loading}>
+                    disabled={loading || !!formData.deliveredChallan}>
                     <Icon name="qr-code-scanner" size={20} color="#666" />
                   </TouchableOpacity>
                 </View>

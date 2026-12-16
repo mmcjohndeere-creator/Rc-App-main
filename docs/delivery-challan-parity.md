@@ -1,13 +1,15 @@
-# Delivery Challan parity (draft — not ready for production)
+# Draft: three Android web-form option updates
 
-Android's current main branch already calls the module **Delivery Challan** in the dashboard, form and form-status list. RC Delivery is a separate RC/number plate handover module and is unaffected by this change.
+Source: read-only inspection of the user's authorized app.makroomotors.com web app. Android changes only; no hosting, web backend, authentication, or OTP endpoint/handler changes. Do not merge before integration testing.
 
-This draft adds the web Delivery Challan's delivery date, driver fields, registration number, customer/branch district, PIN and state, and trolley/implement (rotavator/cultivator/both) choices to the Android create and view/edit forms. The existing accessories, terms, approval/status, signatures and OTP handling are retained. Customer Delivery and Branch Delivery display labels retain the legacy API values Self Pickup and Branch. Check those business mappings before rollout.
+## RC Delivery
+Add approved Delivery Challan picker using the app's existing list/detail routes; copy and lock linked customer/tractor identity, add manufacture month, delivery date and responsible-person photo. Existing RC and number plate issuance options, legacy validations and photo/signature/OTP behavior remain. Employee selection supports signed-in employee and Other.
+
+## Delivery Challan
+Keep Android's existing screen name (Delivery Challan) and endpoint enum values. Display Customer Delivery and Branch Delivery, registered customer details, entry employee, delivery date, district/PIN/state, driver, registration, vehicle hypothecation (Yes/No plus JKB/JDF/Other), trolley and implements, rotavator models and cultivator confirmation. Retain existing accessory persistence keys and legacy payment/exchange/verification requirements.
+
+## PDI Inspection
+Add All Pass (explicit confirmation) and Selection Mode; 25 inspection choices and remarks, engine hours, 11 inspection photo slots, findings and corrective action, and delivery-status-dependent name/mobile inputs. Retain original technical inputs, serials, signatures, and verification behavior.
 
 ## Release blockers
-
-- The existing Android form APIs use the separate legacy Android backend. The new multipart keys in `src/utils/deliveryChallanParity.js` are proposed contract mappings, not verified server-supported fields. Confirm the get/save/update endpoints preserve and return these keys, and update the backend/PDF if necessary. The web app uses a different interface. Do not release or merge before this is verified in a test environment.
-- Confirm exact required/optional fields with the authoritative form schema. The draft validates supplied values and dependent implement fields but allows blanks for compatibility with historical records.
-- The web app selects available chassis from stock and auto-fills model, engine and manufacturing date; the Android source inspected uses aggregate model stock APIs and manual chassis/scanner fields. A verified inventory-by-chassis contract is needed for equivalent behavior.
-- The web rotavator catalog supports shared additions. The draft supports the known model choices and custom entry but does not persist a shared catalog.
-- Confirm server approval/status and PDF output include the added fields. No production test records were submitted, and neither OTP/auth nor live web files were modified.
+Only the Android source and existing endpoint calls were reviewed. The web app was inspected read-only. New payload field names are provisional and must be verified against the Android API for create, update, read and PDF. No actual records were submitted. Shared staff, live chassis inventory and dynamic rotavator catalog endpoints are not verified: signed-in employee/Other, existing manual chassis entry/scanning, and predefined rotavator choices/custom entry are present instead. Legacy required fields were intentionally retained rather than silently removed or synthesized. Approved challan filtering depends on the existing list/detail response status and field names. Device-level QA and APK build are pending. Test both modes, existing OTP workflow, and create/edit/detail persistence with a verified staging API before merging. No live website or hosting changes.
