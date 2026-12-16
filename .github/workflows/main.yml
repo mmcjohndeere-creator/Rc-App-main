@@ -1,43 +1,45 @@
-name: Build Android APK
+name: Build Android Shared Workspace Test APK
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - main
+      - build/shared-workspace-test
+
+permissions:
+  contents: read
 
 jobs:
   build-android:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
-
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
       - name: Install dependencies
         run: npm install
-
+      - name: Run delivery and shared workspace tests
+        run: npm test -- --runInBand __tests__/deliveryChallanParity.test.js __tests__/webFormOptions.test.js __tests__/webOnlyForms.test.js __tests__/sharedWorkspace.test.js __tests__/workspacePortal.test.js
+      - name: Check changed JS source syntax
+        run: |
+          node --check android/app/src/main/assets/workspace-android.js
+          node -e "const babel=require('@babel/core'); const fs=require('fs'); for(const f of ['src/Navigation/RootNavigation.js','src/Screens/Dashboard.js','src/Screens/SharedWorkspaceScreen.js']){ babel.parseSync(fs.readFileSync(f,'utf8'),{filename:f}); console.log(f+' OK'); }"
       - name: Make Gradle executable
         run: chmod +x android/gradlew
-
       - name: Build Release APK
         working-directory: android
         run: ./gradlew assembleRelease
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RC-App-Release-APK
+          name: RC-App-Shared-Workspace-Test-APK
           path: android/app/build/outputs/apk/release/*.apk
