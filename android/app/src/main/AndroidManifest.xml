@@ -15,6 +15,11 @@
 
 
 
+    <queries>
+      <intent>
+        <action android:name="android.media.action.IMAGE_CAPTURE" />
+      </intent>
+    </queries>
     <application
       android:name=".MainApplication"
       android:label="@string/app_name"
@@ -23,6 +28,19 @@
       android:allowBackup="false"
       android:theme="@style/AppTheme"
       android:supportsRtl="true">
+      <provider
+        android:name=".WorkspacePhotoProvider"
+        android:authorities="${applicationId}.workspace.camera"
+        android:exported="false"
+        android:grantUriPermissions="true">
+        <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
+          android:resource="@xml/workspace_camera_paths" />
+      </provider>
+      <activity
+        android:name=".WorkspacePortalActivity"
+        android:exported="false"
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+        android:windowSoftInputMode="adjustResize" />
       <activity
         android:name=".MainActivity"
         android:label="@string/app_name"
@@ -37,3 +55,4 @@
       </activity>
     </application>
 </manifest>
+

@@ -7,7 +7,8 @@ import {
   FlatList,
   Image,
   StatusBar,
-  Alert
+  Alert,
+  NativeModules
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -29,6 +30,11 @@ const Dashboard = ({navigation}) => {
           style: 'destructive',
           onPress: async () => {
             try {
+              // Do not leave the previous employee's shared Web App session
+              // accessible after an Android account logs out.
+              if (NativeModules.MakrooWorkspace) {
+                await NativeModules.MakrooWorkspace.clearSession();
+              }
               // Clear all user data from AsyncStorage
               await AsyncStorage.multiRemove([
                 'userData',

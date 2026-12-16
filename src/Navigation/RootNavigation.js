@@ -2,15 +2,11 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {NavigationContainer} from '@react-navigation/native';
 import LoginScreen from '../Screens/LoginScreen';
 import Dashboard from '../Screens/Dashboard';
-import Rcpage from '../Screens/Rcpage';
+import SharedWorkspaceScreen from '../Screens/SharedWorkspaceScreen';
 import Customerspage from '../Screens/Customerspage';
 import Customerinternalpage from '../Screens/Customerinternalpage';
-import PDIPage from '../Screens/PDIPage';
 import ExpectedDeliveryPayment from '../Screens/ExpectedDeliveryPayment';
-import Formstatus from '../Screens/Formstatus';
-import Forminternalpage from '../Screens/Forminternalpage';
 import Pdfpage from '../Screens/Pdfpage';
-import DeliveryChallan from '../Screens/DeliveryChallan';
 import Signup from '../Screens/Signup';
 import Forgetpassword from '../Screens/Forgetpassword';
 import Profile from '../Screens/Profile';
@@ -20,13 +16,6 @@ import Customerpaymentdetail from '../Screens/Customerpaymentdetails';
 import Oldtractormanagement from '../Screens/Oldtractormanagement';
 import Addoldtractor from '../Screens/Addoldtractor';
 import Oldtractordetails from '../Screens/Oldtractordetails';
-import Formstatus1 from '../Screens/Formstatus1';
-import Rcformscreen from '../Screens/Rcformscreen';
-import Pdiformscreen from '../Screens/Pdiformscreen';
-import Dcformscreen from '../Screens/Dcformscreen';
-import Rcinternalpage from '../Screens/Rcinternalpage';
-import Dcinternalpage from '../Screens/Dcinternalpage';
-import Pdiinternalpage from '../Screens/Pdiinternalpage';
 import Splash from '../Screens/Splash';
 
 const Stack = createNativeStackNavigator();
@@ -52,7 +41,7 @@ function RootNavigation() {
         />
         <Stack.Screen
           name="Rcpage"
-          component={Rcpage}
+          component={SharedWorkspaceScreen}
           options={{headerShown: false}}
         />
         <Stack.Screen
@@ -67,7 +56,7 @@ function RootNavigation() {
         />
         <Stack.Screen
           name="PDIPage"
-          component={PDIPage}
+          component={SharedWorkspaceScreen}
           options={{headerShown: false}}
         />
         <Stack.Screen
@@ -77,12 +66,12 @@ function RootNavigation() {
         />
         <Stack.Screen
           name="Formstatus"
-          component={Formstatus}
+          component={SharedWorkspaceScreen}
           options={{headerShown: false}}
         />
         <Stack.Screen
           name="Forminternalpage"
-          component={Forminternalpage}
+          component={SharedWorkspaceScreen}
           options={{headerShown: false}}
         />
         <Stack.Screen
@@ -92,7 +81,7 @@ function RootNavigation() {
         />
         <Stack.Screen
           name="DeliveryChallan"
-          component={DeliveryChallan}
+          component={SharedWorkspaceScreen}
           options={{headerShown: false}}
         />
         <Stack.Screen
@@ -143,37 +132,37 @@ function RootNavigation() {
         />
         <Stack.Screen
           name="Formstatus1"
-          component={Formstatus1}
+          component={SharedWorkspaceScreen}
           options={{headerShown: false}}
         />
         <Stack.Screen
           name="Rcformscreen"
-          component={Rcformscreen}
+          component={SharedWorkspaceScreen}
           options={{headerShown: false}}
         />
         <Stack.Screen
           name="Pdiformscreen"
-          component={Pdiformscreen}
+          component={SharedWorkspaceScreen}
           options={{headerShown: false}}
         />
         <Stack.Screen
           name="Dcformscreen"
-          component={Dcformscreen}
+          component={SharedWorkspaceScreen}
           options={{headerShown: false}}
         />
         <Stack.Screen
           name="Rcinternalpage"
-          component={Rcinternalpage}
+          component={SharedWorkspaceScreen}
           options={{headerShown: false}}
         />
         <Stack.Screen
           name="Dcinternalpage"
-          component={Dcinternalpage}
+          component={SharedWorkspaceScreen}
           options={{headerShown: false}}
         />
         <Stack.Screen
           name="Pdiinternalpage"
-          component={Pdiinternalpage}
+          component={SharedWorkspaceScreen}
           options={{headerShown: false}}
         />
       </Stack.Navigator>
