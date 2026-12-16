@@ -1,10 +1,13 @@
-name: Build Android APK
+name: Build Android Web-Only Test APK
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - main
+      - build/web-only-professional-test
+
+permissions:
+  contents: read
 
 jobs:
   build-android:
@@ -29,6 +32,12 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Run form option tests
+        run: npm test -- --runInBand __tests__/deliveryChallanParity.test.js __tests__/webFormOptions.test.js __tests__/webOnlyForms.test.js
+
+      - name: Check changed React Native source syntax
+        run: node -e "const babel=require('@babel/core'); const fs=require('fs'); const files=['src/Navigation/RootNavigation.js','src/Screens/Dashboard.js','src/Screens/Rcpage.js','src/Screens/Rcinternalpage.js','src/Screens/DeliveryChallan.js','src/Screens/Dcinternalpage.js','src/Screens/PDIPage.js','src/Screens/Pdiinternalpage.js']; for(const f of files){ babel.parseSync(fs.readFileSync(f,'utf8'),{filename:f}); console.log(f+' OK'); }"
+
       - name: Make Gradle executable
         run: chmod +x android/gradlew
 
@@ -39,5 +48,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RC-App-Release-APK
+          name: RC-App-Web-Only-Test-APK
           path: android/app/build/outputs/apk/release/*.apk
