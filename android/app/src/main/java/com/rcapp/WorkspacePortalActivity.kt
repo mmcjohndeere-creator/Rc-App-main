@@ -37,6 +37,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import org.json.JSONObject
+import org.json.JSONArray
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.net.HttpURLConnection
@@ -57,6 +58,17 @@ class WorkspacePortalActivity : Activity() {
         private const val PICK_IMAGE = 4301
         private const val SAVE_EXPORT = 4302
         private const val CAMERA_PERMISSION = 4303
+        private const val SCAN_SERIAL = 4304
+        private val SCAN_LABELS = mapOf(
+            "rc-chassis" to "Chassis No.", "rc-engine" to "Engine No.",
+            "challan-chassis" to "Chassis No.", "challan-engine" to "Engine No.",
+            "pdi-stock-chassis" to "Chassis No.", "pdi-stock-engine" to "Engine No.",
+            "pdi-form-chassis" to "Chassis No.", "pdi-form-engine" to "Engine No.",
+            "pdi-tyreFrontLeft" to "Front Left Tyre No.",
+            "pdi-tyreFrontRight" to "Front Right Tyre No.",
+            "pdi-tyreRearLeft" to "Rear Left Tyre No.",
+            "pdi-tyreRearRight" to "Rear Right Tyre No."
+        )
         private const val MAX_EXPORT_BYTES = 24 * 1024 * 1024
         val MODULES = mapOf(
             "entry" to "RC Delivery",
@@ -76,6 +88,7 @@ class WorkspacePortalActivity : Activity() {
     private val capturedImages = mutableListOf<File>()
     private var exportFile: File? = null
     private var exportBusy = false
+    private var scanRequest: String? = null
     private var pausedAt = 0L
     private var initialLoad = false
     private var loadFailed = false
@@ -212,6 +225,8 @@ class WorkspacePortalActivity : Activity() {
                 val script = assets.open("workspace-android.js").bufferedReader().use { it.readText() }
                     .replace("__MAKROO_MODULE__", JSONObject.quote(module))
                 view.evaluateJavascript(script, null)
+                val scannerScript = assets.open("workspace-scanner.js").bufferedReader().use { it.readText() }
+                view.evaluateJavascript(scannerScript, null)
             }
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (request.isForMainFrame) {
@@ -297,7 +312,7 @@ class WorkspacePortalActivity : Activity() {
     }
 
     private fun requestRefresh() {
-        if (exportBusy || imageCallback != null) return
+        if (exportBusy || imageCallback != null || scanRequest != null) return
         hasDraft { active ->
             if (active) AlertDialog.Builder(this)
                 .setTitle("Refresh workspace?")
@@ -309,7 +324,7 @@ class WorkspacePortalActivity : Activity() {
     }
 
     private fun confirmExit() {
-        if (exportBusy || imageCallback != null) return
+        if (exportBusy || imageCallback != null || scanRequest != null) return
         hasDraft { active ->
             if (active) AlertDialog.Builder(this)
                 .setTitle("Return to dashboard?")
@@ -321,7 +336,7 @@ class WorkspacePortalActivity : Activity() {
     }
 
     private fun signOut() {
-        if (exportBusy || imageCallback != null) return
+        if (exportBusy || imageCallback != null || scanRequest != null) return
         AlertDialog.Builder(this)
             .setTitle("Sign out of Web App?")
             .setMessage("This signs out of the shared workspace without changing the original Android login.")
@@ -354,7 +369,7 @@ class WorkspacePortalActivity : Activity() {
         super.onResume()
         if (::web.isInitialized && initialLoad && pausedAt != 0L &&
             System.currentTimeMillis() - pausedAt > 5000L && imageCallback == null &&
-            !exportBusy && !isSigningOut && !loadFailed) {
+            !exportBusy && scanRequest == null && !isSigningOut && !loadFailed) {
             hasDraft { active -> if (!active && !destroyed) web.loadUrl(HOME) }
         }
         pausedAt = 0L
@@ -431,6 +446,25 @@ class WorkspacePortalActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         when (requestCode) {
+            SCAN_SERIAL -> {
+                // Suppress the normal resume refresh; the user is returning
+                // to the exact field/draft that started this local scan.
+                pausedAt = 0L
+                val request = scanRequest
+                scanRequest = null
+                if (request != null && !destroyed && trusted(Uri.parse(web.url ?: ""))) {
+                    val values = if (resultCode == RESULT_OK)
+                        data?.getStringArrayListExtra(WorkspaceScannerActivity.EXTRA_VALUES) ?: arrayListOf()
+                    else arrayListOf<String>()
+                    val bounded = JSONArray(values.take(32).map { it.take(4096) })
+                    val mode = if (data?.getStringExtra(WorkspaceScannerActivity.EXTRA_MODE) == "text") "text" else "qr"
+                    web.evaluateJavascript(
+                        "window.makrooAndroidScanResult&&window.makrooAndroidScanResult(" +
+                            JSONObject.quote(request) + "," + bounded.toString() + "," +
+                            JSONObject.quote(mode) + ");", null
+                    )
+                }
+            }
             PICK_IMAGE -> {
                 val output = if (resultCode == RESULT_OK) {
                     WebChromeClient.FileChooserParams.parseResult(resultCode, data)
@@ -551,6 +585,35 @@ class WorkspacePortalActivity : Activity() {
     }
 
     inner class WorkspaceFiles {
+        @JavascriptInterface
+        fun scanSerial(target: String, request: String) {
+            val label = SCAN_LABELS[target] ?: return
+            if (!request.matches(Regex("[A-Za-z0-9_-]{1,80}"))) return
+            runOnUiThread {
+                if (destroyed || !trusted(Uri.parse(web.url ?: ""))) return@runOnUiThread
+                if (exportBusy || imageCallback != null || scanRequest != null) {
+                    toast("Please finish the current action before scanning.")
+                    web.evaluateJavascript(
+                        "window.makrooAndroidScanResult&&window.makrooAndroidScanResult(" +
+                            JSONObject.quote(request) + ",[],\"qr\");", null
+                    )
+                    return@runOnUiThread
+                }
+                scanRequest = request
+                try {
+                    startActivityForResult(Intent(this@WorkspacePortalActivity, WorkspaceScannerActivity::class.java)
+                        .putExtra(WorkspaceScannerActivity.EXTRA_LABEL, label), SCAN_SERIAL)
+                } catch (_: Exception) {
+                    scanRequest = null
+                    toast("Unable to open scanner.")
+                    web.evaluateJavascript(
+                        "window.makrooAndroidScanResult&&window.makrooAndroidScanResult(" +
+                            JSONObject.quote(request) + ",[],\"qr\");", null
+                    )
+                }
+            }
+        }
+
         @JavascriptInterface
         fun pdfError() {
             runOnUiThread {
