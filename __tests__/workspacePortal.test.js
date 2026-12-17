@@ -12,6 +12,7 @@ function fixture(module, {loggedIn = false, origin = 'https://app.makroomotors.c
   const shell = {hidden: !loggedIn};
   let observer, clicks = [], capture, style = null;
   const saved = [], legacyDownloads = [], errors = [], fetched = [];
+  let accountReadyCalls=0;
   const pdfText = '%PDF-1.4\nMock approved form\n%%EOF\n';
   const window = pdf ? {
     downloadWorkspacePdf(...args) { legacyDownloads.push(args); },
@@ -20,6 +21,7 @@ function fixture(module, {loggedIn = false, origin = 'https://app.makroomotors.c
       pdfError() { errors.push('PDF error'); },
     },
   } : {};
+  if (module === 'account') window.MakrooWorkspaceFiles = {accountReady(){accountReadyCalls++;}};
   const document = {
     getElementById(id) {
       if (id === 'workspace-shell') return shell;
@@ -58,7 +60,7 @@ function fixture(module, {loggedIn = false, origin = 'https://app.makroomotors.c
   // such as downloadWorkspacePdf is resolved through that same object.
   vm.runInNewContext(script.replace('__MAKROO_MODULE__', JSON.stringify(module)), context);
   return {window,shell,clicks,getStyle:()=>style,observer:()=>observer?.(),capture,
-    saved,legacyDownloads,errors,fetched,pdfText};
+    saved,legacyDownloads,errors,fetched,pdfText,accountReadyCalls:()=>accountReadyCalls};
 }
 
 test.each(['entry','challan','pdi','status','stock'])('direct route %s waits for authenticated web shell', module => {
@@ -230,4 +232,27 @@ test('PDI adds one optional hydraulic photo to the original named file inputs an
   const input = fields.hydraulicOilPhoto;
   vm.runInNewContext(script.replace('__MAKROO_MODULE__', JSON.stringify('pdi')), context);
   assert.equal(fields.hydraulicOilPhoto,input);
+});
+
+test('Employee account route completes only after the authenticated workspace becomes visible',()=>{
+  const f=fixture('account');
+  assert.equal(f.accountReadyCalls(),0);
+  assert.deepEqual(f.clicks,[]);
+  f.shell.hidden=false; f.observer();
+  assert.equal(f.accountReadyCalls(),1);
+  f.observer(); assert.equal(f.accountReadyCalls(),1);
+  assert.deepEqual(f.clicks,[]);
+});
+test('employee mode never sends web account IDs to the legacy API',()=>{
+  const login=read('src/Screens/LoginScreen.js');
+  const dashboard=read('src/Screens/Dashboard.js');
+  const bridge=read('android/app/src/main/java/com/rcapp/WorkspacePortalPackage.kt');
+  assert.match(login,/MakrooWorkspace.openAccount\(\)/);
+  assert.match(login,/multiRemove\(\['userId','userData'\]\)/);
+  assert.match(login,/workspaceAccount:true/);
+  assert.match(dashboard,/!workspaceAccount \|\| !\['pay','old'\].includes/);
+  assert.match(bridge,/startActivityForResult/);
+  assert.match(bridge,/resultCode == Activity.RESULT_OK/);
+  assert.deepEqual(fixture('home',{loggedIn:true}).clicks,[]);
+  assert.doesNotMatch(fixture('home',{loggedIn:true}).getStyle().textContent,/#sidebar,#menu\{display:none/);
 });
