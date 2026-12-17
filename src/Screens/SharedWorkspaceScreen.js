@@ -3,6 +3,7 @@ import {ActivityIndicator, NativeModules, StyleSheet, Text, TouchableOpacity, Vi
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 const destinations = {
+  StockManagement: ['stock', 'Stock Management'],
   Rcpage: ['entry', 'RC Delivery'],
   Rcformscreen: ['entry', 'RC Delivery'],
   Rcinternalpage: ['entry', 'RC Delivery'],
