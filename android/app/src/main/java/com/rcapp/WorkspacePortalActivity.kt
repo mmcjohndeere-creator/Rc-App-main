@@ -67,14 +67,16 @@ class WorkspacePortalActivity : Activity() {
             "pdi-tyreFrontLeft" to "Front Left Tyre No.",
             "pdi-tyreFrontRight" to "Front Right Tyre No.",
             "pdi-tyreRearLeft" to "Rear Left Tyre No.",
-            "pdi-tyreRearRight" to "Rear Right Tyre No."
+            "pdi-tyreRearRight" to "Rear Right Tyre No.",
+            "pdi-batterySerial" to "Battery Serial No."
         )
         private const val MAX_EXPORT_BYTES = 24 * 1024 * 1024
         val MODULES = mapOf(
             "entry" to "RC Delivery",
             "challan" to "Delivery Challan",
             "pdi" to "PDI Inspection",
-            "status" to "Form Status"
+            "status" to "Form Status",
+            "stock" to "Stock Management"
         )
     }
     private lateinit var web: WebView
@@ -155,6 +157,7 @@ class WorkspacePortalActivity : Activity() {
         header.addView(headerButton("Sign out", "Sign out of Web App") { signOut() },
             LinearLayout.LayoutParams(dp(72), dp(48)))
         root.addView(header)
+        root.addView(View(this).apply { setBackgroundColor(Color.rgb(224, 186, 80)) }, LinearLayout.LayoutParams(-1, dp(2)))
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
         }
@@ -167,6 +170,14 @@ class WorkspacePortalActivity : Activity() {
         root.addView(notice)
         web = WebView(this)
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(TextView(this).apply {
+            text = "App Developed And Managed By Umar Farooq Chesti"
+            textSize = 11f
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(7), dp(12), dp(7))
+            setTextColor(Color.rgb(215, 229, 221))
+            setBackgroundColor(Color.rgb(16, 47, 38))
+        }, LinearLayout.LayoutParams(-1, -2))
         setContentView(root)
         root.requestApplyInsets()
         initializeWeb()
@@ -257,7 +268,11 @@ class WorkspacePortalActivity : Activity() {
                 params: FileChooserParams): Boolean {
                 imageCallback?.onReceiveValue(null)
                 imageCallback = callback
-                openImageChooser(params)
+                val acceptsWorkbook = module == "stock" && params.acceptTypes.any {
+                    it.contains(".xlsx", ignoreCase = true) ||
+                        it.contains("spreadsheetml", ignoreCase = true)
+                }
+                if (acceptsWorkbook) openWorkbookChooser() else openImageChooser(params)
                 return true
             }
         }
@@ -278,7 +293,7 @@ class WorkspacePortalActivity : Activity() {
                 ) { handled ->
                     if (handled != "true") toast("Unable to download PDF. Tap Refresh and try again.")
                 }
-            } else if (trusted(uri) && uri.path == "/api/export") {
+            } else if (trusted(uri) && uri.path in setOf("/api/export", "/api/stock/on-date/export", "/api/stock/bulk-upload/template")) {
                 downloadExcel(url, userAgent, disposition, mimeType)
             } else {
                 showNotice("This download is not available in the workspace.")
@@ -375,6 +390,20 @@ class WorkspacePortalActivity : Activity() {
         pausedAt = 0L
     }
 
+    private fun openWorkbookChooser() {
+        cameraFile = null
+        cameraUri = null
+        try {
+            startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            }, PICK_IMAGE)
+        } catch (_: Exception) {
+            cancelPhoto()
+            toast("No Excel file picker is available on this device.")
+        }
+    }
+
     private fun openImageChooser(params: WebChromeClient.FileChooserParams) {
         cameraFile = null
         cameraUri = null
@@ -466,6 +495,7 @@ class WorkspacePortalActivity : Activity() {
                 }
             }
             PICK_IMAGE -> {
+                pausedAt = 0L
                 val output = if (resultCode == RESULT_OK) {
                     WebChromeClient.FileChooserParams.parseResult(resultCode, data)
                         ?: cameraUri?.takeIf { (cameraFile?.length() ?: 0L) > 0L }?.let { arrayOf(it) }
@@ -670,7 +700,7 @@ class WorkspacePortalActivity : Activity() {
     private fun downloadExcel(url: String, userAgent: String?, disposition: String?, mime: String?) {
         if (exportBusy || destroyed) return
         val uri = Uri.parse(url)
-        if (!trusted(uri) || uri.path != "/api/export") return
+        if (!trusted(uri) || uri.path !in setOf("/api/export", "/api/stock/on-date/export", "/api/stock/bulk-upload/template")) return
         val cookies = CookieManager.getInstance().getCookie(url)
         if (cookies.isNullOrEmpty()) { toast("Sign in before downloading."); return }
         exportBusy = true
