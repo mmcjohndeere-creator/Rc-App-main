@@ -40,6 +40,11 @@ function RootNavigation() {
           options={{headerShown: false}}
         />
         <Stack.Screen
+          name="StockManagement"
+          component={SharedWorkspaceScreen}
+          options={{headerShown: false}}
+        />
+        <Stack.Screen
           name="Rcpage"
           component={SharedWorkspaceScreen}
           options={{headerShown: false}}
