@@ -13,10 +13,11 @@ import {
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-const Dashboard = ({navigation}) => {
+const Dashboard = ({navigation,route}) => {
+  const workspaceAccount = route?.params?.workspaceAccount === true;
   const insets = useSafeAreaInsets();
 
-  const handleLogout = () => {
+  const handleLogout = (legacy = false) => {
     Alert.alert(
       'Logout',
       'Are you sure you want to logout?',
@@ -44,7 +45,7 @@ const Dashboard = ({navigation}) => {
               // Navigate to Login screen
               navigation.reset({
                 index: 0,
-                routes: [{name: 'LoginScreen'}],
+                routes: [{name: 'LoginScreen',params:{legacy:legacy === true}}],
               });
 
               Alert.alert('Success', 'Logged out successfully');
@@ -67,7 +68,7 @@ const Dashboard = ({navigation}) => {
     {id:'status', title:'Form Status', subtitle:'View and manage submitted forms', icon:'description', navigation:'Formstatus1'},
     {id:'pay', title:'Payment Management', subtitle:'Customer payment records', icon:'account-balance-wallet', navigation:'Paymentmanagement'},
     {id:'old', title:'Old Tractor Management', subtitle:'Previously owned tractor records', icon:'agriculture', navigation:'Oldtractormanagement'},
-  ];
+  ].filter(item => !workspaceAccount || !['pay','old'].includes(item.id));
   const renderMenuItem = ({item, index}) => (
     <View>
       {index === 0 && <Text style={styles.groupHeading}>Inventory</Text>}
@@ -88,21 +89,21 @@ const Dashboard = ({navigation}) => {
     <View style={[styles.container,{paddingTop:insets.top,paddingBottom:insets.bottom}]}>
       <StatusBar backgroundColor="#102F26" barStyle="light-content"/>
       <View style={styles.header}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Profile" onPress={()=>navigation.navigate('Profile')}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Profile" onPress={()=>workspaceAccount ? NativeModules.MakrooWorkspace.open('home').catch(()=>Alert.alert('Error','Could not open employee workspace.')) : navigation.navigate('Profile')}>
           <Image source={require('../Asset/Images/MacrooLogo.jpeg')} style={styles.headerImage} resizeMode="contain"/>
         </TouchableOpacity>
         <View style={styles.headerTitleBlock}>
           <Text numberOfLines={1} style={styles.companyName}>Makroo Motor Corporation</Text>
           <Text style={styles.headerText}>Operations</Text>
         </View>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Log out" style={styles.iconButton} onPress={handleLogout}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Log out" style={styles.iconButton} onPress={()=>handleLogout()}>
           <Icon name="logout" size={23} color="#fff"/>
         </TouchableOpacity>
       </View>
       <FlatList data={menuItems} renderItem={renderMenuItem}
         keyExtractor={item=>item.id} contentContainerStyle={styles.menuContainer}
         showsVerticalScrollIndicator={false}
-        ListFooterComponent={<View style={styles.footer}><View style={styles.footerLine}/><Text style={styles.footerText}>App Developed And Managed By Umar Farooq Chesti</Text></View>}/>
+        ListFooterComponent={<View style={styles.footer}>{workspaceAccount && <TouchableOpacity onPress={()=>handleLogout(true)} style={styles.legacyLink}><Text style={styles.legacyLinkText}>Separate Makroo-panel login (Payments / Old Tractors)</Text></TouchableOpacity>}<View style={styles.footerLine}/><Text style={styles.footerText}>App Developed And Managed By Umar Farooq Chesti</Text></View>}/>
     </View>
   );
 };
@@ -125,6 +126,8 @@ const styles=StyleSheet.create({
   stockText:{fontSize:19,color:'#FFFFFF'},
   menuSubtitle:{fontSize:12,color:'#56695E',marginTop:4,lineHeight:18},
   stockSubtitle:{color:'#D9E9DF'},
+  legacyLink:{padding:13,borderRadius:10,borderWidth:1,borderColor:"#C6D5CC",marginBottom:16},
+  legacyLinkText:{color:"#176344",fontWeight:"600",textAlign:"center",fontSize:13},
   footer:{marginTop:20,alignItems:'center',paddingHorizontal:9},
   footerLine:{height:2,width:40,backgroundColor:'#D4A73B',marginBottom:12,borderRadius:1},
   footerText:{fontSize:11,lineHeight:17,color:'#506558',textAlign:'center',fontWeight:'600'},
