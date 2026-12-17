@@ -79,7 +79,7 @@ const Splash = ({navigation}) => {
   return (
     <View style={styles.container}>
       <StatusBar
-        backgroundColor="#111"
+        backgroundColor="#102F26"
         barStyle="light-content"
         translucent={false}
       />
@@ -99,7 +99,7 @@ const Splash = ({navigation}) => {
         />
 
         <Animated.Text style={[styles.appName, {opacity: fadeAnim}]}>
-          Makroo
+          Makroo Motors
         </Animated.Text>
 
         <Animated.Text style={[styles.tagline, {opacity: fadeAnim}]}>
@@ -120,7 +120,7 @@ const Splash = ({navigation}) => {
       </View>
 
       <Animated.Text style={[styles.footer, {opacity: fadeAnim}]}>
-        Version 1.0.0 • © 2024 Macroo
+        App Developed And Managed By Umar Farooq Chesti
       </Animated.Text>
     </View>
   );
@@ -129,7 +129,7 @@ const Splash = ({navigation}) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#111',
+    backgroundColor: '#102F26',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -138,8 +138,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logo: {
-    width: width * 0.6,
-    height: height * 0.3,
+    width: Math.min(width * 0.44, 180),
+    height: Math.min(height * 0.25, 180),
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
     marginBottom: 20,
   },
   appName: {
@@ -151,11 +153,10 @@ const styles = StyleSheet.create({
   },
   tagline: {
     fontSize: 16,
-    color: '#FFFFFF',
+    color: '#E8D28F',
     marginTop: 8,
     opacity: 0.9,
     textAlign: 'center',
-    fontStyle: 'italic',
   },
   statusContainer: {
     marginTop: 30,
@@ -170,6 +171,8 @@ const styles = StyleSheet.create({
   footer: {
     position: 'absolute',
     bottom: 30,
+    paddingHorizontal: 20,
+    fontWeight: '600',
     fontSize: 12,
     color: 'rgba(255, 255, 255, 0.7)',
     textAlign: 'center',
