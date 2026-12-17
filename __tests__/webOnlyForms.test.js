@@ -28,12 +28,13 @@ test('PDI uses one web checklist and no hidden legacy pass values are submitted'
     assert.match(s,/section="photos"/);assert.match(s,/section="delivery"/);
   }
 });
-test('Stock Management is not registered or presented; other modules stay available',()=>{
+test('Stock Management uses the shared portal and other modules stay available',()=>{
   const navigation=readFileSync(join(__dirname,'../src/Navigation/RootNavigation.js'),'utf8');
   const dashboard=source('Dashboard');
   assert.ok(!navigation.includes('../Screens/StockManagement/'));
-  assert.ok(!dashboard.includes('Stock Management'));
-  for(const route of ['Paymentmanagement','Oldtractormanagement','Formstatus1','Rcpage','DeliveryChallan','PDIPage']) {
+  assert.ok(dashboard.includes('Stock Management'));
+  assert.match(navigation,/name="StockManagement"\s+component=\{SharedWorkspaceScreen\}/);
+  for(const route of ['StockManagement','Paymentmanagement','Oldtractormanagement','Formstatus1','Rcpage','DeliveryChallan','PDIPage']) {
     assert.ok(navigation.includes('name="'+route+'"'));
     assert.ok(dashboard.includes("navigation:'"+route+"'"));
   }
