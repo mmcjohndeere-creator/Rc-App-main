@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -10,13 +10,14 @@ import {
   ActivityIndicator,
   ScrollView,
   Image,
+  NativeModules,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const LoginScreen = ({ navigation }) => {
+const LoginScreen = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,6 +25,32 @@ const LoginScreen = ({ navigation }) => {
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [legacy, setLegacy] = useState(route?.params?.legacy === true);
+  const [opening, setOpening] = useState(false);
+  const accountOpened = useRef(false);
+  const openEmployeeAccount = async () => {
+    if (opening) return;
+    setOpening(true);
+    try {
+      if (!NativeModules.MakrooWorkspace?.openAccount) throw new Error('Workspace is unavailable');
+      if (await NativeModules.MakrooWorkspace.openAccount()) {
+        // Web account IDs are not the Makroo-panel IDs. Keep them separate.
+        await AsyncStorage.multiRemove(['userId','userData']);
+        navigation.reset({index:0,routes:[{name:'Dashboard',params:{workspaceAccount:true}}]});
+      }
+    } catch (_) {
+      Alert.alert('Sign in', 'Could not open the employee workspace. Please try again.');
+    } finally {
+      setOpening(false);
+    }
+  };
+  useEffect(() => {
+    if (!legacy && !accountOpened.current) {
+      accountOpened.current = true;
+      void openEmployeeAccount();
+    }
+  }, [legacy]);
+
 
   // Function to save user data to AsyncStorage
   const saveUserData = async (userData) => {
@@ -78,10 +105,11 @@ const LoginScreen = ({ navigation }) => {
       const response = await axios(config);
 
       // Handle successful login
-      console.log('Login Response:', response.data);
+
       
       // Check for successful login based on common API response patterns
-      if (response.data.success || response.data.token || response.data.user) {
+      if (response.data.status === true && response.data.user?.id) {
+        if (NativeModules.MakrooWorkspace) await NativeModules.MakrooWorkspace.clearSession();
         // Save user data to AsyncStorage
         if (response.data.user) {
           await saveUserData(response.data.user);
@@ -97,7 +125,7 @@ const LoginScreen = ({ navigation }) => {
       }
     } catch (error) {
       // Handle network or server errors
-      console.log('Login Error:', error);
+
       
       if (error.response) {
         // Server responded with error status
@@ -141,7 +169,18 @@ const LoginScreen = ({ navigation }) => {
       </LinearGradient>
 
       <View style={styles.panel}>
-      <Text style={styles.subtitle}>Sign in</Text>
+      {!legacy ? <>
+        <Text style={styles.subtitle}>Employee sign in</Text>
+        <Text style={styles.info}>Use your app.makroomotors.com username, registered mobile number, or email and your password.</Text>
+        <TouchableOpacity accessibilityRole="button" disabled={opening}
+          onPress={openEmployeeAccount} style={[styles.loginButton,styles.employeeButton,opening && styles.disabledButton]}>
+          {opening ? <ActivityIndicator color="#fff"/> : <Text style={styles.loginText}>Sign in to employee workspace</Text>}
+        </TouchableOpacity>
+        <TouchableOpacity disabled={opening} onPress={()=>setLegacy(true)}>
+          <Text style={styles.legacyLink}>Separate Makroo-panel login</Text>
+        </TouchableOpacity>
+      </> : <>
+      <Text style={styles.subtitle}>Makroo-panel login</Text>
 
       <Text style={styles.label}>Email / Phone</Text>
       <View style={styles.inputContainer}>
@@ -214,6 +253,10 @@ const LoginScreen = ({ navigation }) => {
           </Text>
         </TouchableOpacity>
       </View>
+      <TouchableOpacity disabled={loading} onPress={()=>{setLegacy(false); setPassword('');setEmail('');}}>
+        <Text style={styles.legacyLink}>Back to employee sign in</Text>
+      </TouchableOpacity>
+      </>}
       </View>
       <Text style={styles.footer}>App Developed And Managed By Umar Farooq Chesti</Text>
       </ScrollView>
@@ -230,6 +273,9 @@ const styles = StyleSheet.create({
   brandSub:{fontSize:14,color:'#D0E4D8',marginTop:6},
   panel:{backgroundColor:'#FFF',marginHorizontal:20,marginTop:22,padding:22,borderRadius:20,borderWidth:1,borderColor:'#DCE5DF',elevation:2},
   subtitle:{fontSize:24,fontWeight:'800',color:'#15372A',marginBottom:24},
+  info:{fontSize:15,color:"#526759",lineHeight:23,marginBottom:20},
+  employeeButton:{backgroundColor:"#176344",justifyContent:"center",alignItems:"center",paddingHorizontal:12},
+  legacyLink:{fontSize:14,fontWeight:"600",color:"#176344",textAlign:"center",marginTop:10,paddingVertical:10},
   label:{fontSize:13,fontWeight:'600',color:'#314E40',marginBottom:7},
   inputContainer:{marginBottom:15},
   inputBox:{width:'100%',minHeight:52,borderWidth:1,borderColor:'#C6D5CC',borderRadius:10,justifyContent:'center',paddingHorizontal:13,backgroundColor:'#F9FBFA'},
