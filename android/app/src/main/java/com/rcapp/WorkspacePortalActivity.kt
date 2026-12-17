@@ -76,7 +76,9 @@ class WorkspacePortalActivity : Activity() {
             "challan" to "Delivery Challan",
             "pdi" to "PDI Inspection",
             "status" to "Form Status",
-            "stock" to "Stock Management"
+            "stock" to "Stock Management",
+            "account" to "Employee sign in",
+            "home" to "Employee workspace"
         )
     }
     private lateinit var web: WebView
@@ -143,11 +145,11 @@ class WorkspacePortalActivity : Activity() {
             setPadding(dp(4), 0, dp(4), 0)
             setOnClickListener { action() }
         }
-        header.addView(headerButton("‹", "Back to dashboard") { confirmExit() },
+        header.addView(headerButton("‹", if (module == "account") "Back to sign-in options" else "Back to dashboard") { confirmExit() },
             LinearLayout.LayoutParams(dp(48), dp(48)))
         header.addView(TextView(this).apply {
             text = MODULES[module]
-            textSize = 18f
+            textSize = 16f
             setTextColor(Color.WHITE)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             gravity = Gravity.CENTER_VERTICAL
@@ -615,6 +617,20 @@ class WorkspacePortalActivity : Activity() {
     }
 
     inner class WorkspaceFiles {
+        @JavascriptInterface
+        fun accountReady() {
+            runOnUiThread {
+                if (module != "account" || destroyed || !trusted(Uri.parse(web.url ?: ""))) return@runOnUiThread
+                web.evaluateJavascript("(function(){var s=document.getElementById('workspace-shell');return !!s&&!s.hidden;})()") { result ->
+                    if (result == "true" && !destroyed && trusted(Uri.parse(web.url ?: ""))) {
+                        CookieManager.getInstance().flush()
+                        setResult(RESULT_OK)
+                        finish()
+                    }
+                }
+            }
+        }
+
         @JavascriptInterface
         fun scanSerial(target: String, request: String) {
             val label = SCAN_LABELS[target] ?: return
