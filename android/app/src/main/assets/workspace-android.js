@@ -3,7 +3,7 @@
 (function (module) {
   'use strict';
   if (location.origin !== 'https://app.makroomotors.com' ||
-      !['entry', 'challan', 'pdi', 'status', 'stock'].includes(module) ||
+      !['entry', 'challan', 'pdi', 'status', 'stock', 'account', 'home'].includes(module) ||
       window.__makrooAndroidWorkspace) return;
 
   const shell = document.getElementById('workspace-shell');
@@ -13,8 +13,9 @@
 
   const style = document.createElement('style');
   style.id = 'makroo-android-presentation';
-  style.textContent = '#sidebar,#menu{display:none!important}' +
-    '#workspace-shell{grid-template-columns:minmax(0,1fr)!important}' +
+  const directModule = module !== 'home';
+  style.textContent = (directModule ? '#sidebar,#menu{display:none!important}' +
+    '#workspace-shell{grid-template-columns:minmax(0,1fr)!important}' : '') +
     'main{min-width:0;max-width:100%;background:#f2f6f4}' +
     '#workspace-shell main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:10px;border-color:#c7d8cf}' +
     '#workspace-shell main :is(button,input[type=submit]){border-radius:9px;min-height:38px}' +
@@ -32,6 +33,13 @@
   function openModuleWhenReady() {
     if (shell.hidden) { selected = false; return; }
     if (selected) return;
+    if (module === 'account') {
+      if (typeof window.MakrooWorkspaceFiles?.accountReady !== 'function') return;
+      selected = true;
+      window.MakrooWorkspaceFiles.accountReady();
+      return;
+    }
+    if (module === 'home') { selected = true; return; }
     const target = document.querySelector('#navigation button[data-view="' + module + '"]');
     if (!target || target.hidden || target.disabled) return;
     selected = true;
@@ -39,6 +47,25 @@
   }
   new MutationObserver(openModuleWhenReady).observe(shell, {attributes:true,attributeFilter:['hidden']});
   openModuleWhenReady();
+
+  // The server still validates the identifier, password, OTP and account
+  // state. Only update the sign-in field's presentation, not its submission.
+  const login = document.querySelector('#signin-form input[name="login"]');
+  if (login) {
+    login.placeholder = 'Username / mobile / email';
+    login.maxLength = 254;
+    login.setAttribute('autocomplete','username');
+    const label = login.closest('label');
+    if (label) {
+      for (const child of label.childNodes) {
+        if (child.nodeType === 3 && /username/i.test(child.textContent)) {
+          child.textContent = 'Username / Mobile / Email ';
+        }
+      }
+    }
+    login.setAttribute('aria-label','Username, mobile number or email');
+  }
+
 
   // Ask the native shell not to refresh while an editor or dialog is open.
   window.makrooAndroidHasDraft = function () {
