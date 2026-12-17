@@ -1,11 +1,11 @@
-name: Build Android Stock and PDI Test APK
-run-name: Stock Management, PDI and Android Redesign Test APK
+name: Build Android Employee Login Test APK
+run-name: Employee Username Mobile Email Login Test APK
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - build/stock-pdi-redesign-test
+      - build/employee-login-test
 
 permissions:
   contents: read
@@ -43,5 +43,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RC-App-Stock-PDI-Redesign-Test-APK
+          name: RC-App-Employee-Login-Test-APK
           path: android/app/build/outputs/apk/release/*.apk
