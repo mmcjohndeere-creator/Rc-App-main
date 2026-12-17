@@ -23,7 +23,7 @@ function fixture(module, {loggedIn = false, origin = 'https://app.makroomotors.c
   const document = {
     getElementById(id) {
       if (id === 'workspace-shell') return shell;
-      if (id === 'entry-form') return {hidden: !draft, getClientRects: () => draft ? [{}] : []};
+      if (id === (module === 'stock' ? 'stock-form' : 'entry-form')) return {hidden: !draft, getClientRects: () => draft ? [{}] : []};
       return null;
     },
     createElement() { return {}; },
@@ -61,7 +61,7 @@ function fixture(module, {loggedIn = false, origin = 'https://app.makroomotors.c
     saved,legacyDownloads,errors,fetched,pdfText};
 }
 
-test.each(['entry','challan','pdi','status'])('direct route %s waits for authenticated web shell', module => {
+test.each(['entry','challan','pdi','status','stock'])('direct route %s waits for authenticated web shell', module => {
   const f = fixture(module);
   assert.deepEqual(f.clicks, []);
   f.shell.hidden = false;
@@ -78,9 +78,9 @@ test.each(['entry','challan','pdi','status'])('direct route %s waits for authent
 test('an already authenticated session immediately opens requested module', () => {
   assert.deepEqual(fixture('challan',{loggedIn:true}).clicks,['challan']);
 });
-test('no navigation, CSS changes or bridge setup on external origin or stock management', () => {
+test('no navigation, CSS changes or bridge setup on external origin or an unrecognized module', () => {
   for(const f of [fixture('entry',{origin:'https://other.example',loggedIn:true}),
-    fixture('stock',{loggedIn:true})]) {
+    fixture('unrecognized',{loggedIn:true})]) {
     assert.deepEqual(f.clicks,[]);
     assert.equal(f.getStyle(),null);
     assert.equal(f.window.__makrooAndroidWorkspace,undefined);
@@ -94,7 +94,7 @@ test('refresh protection recognizes an active form and hides the unrelated web m
 });
 test('all legacy paths to the three modules and Form Status use the authenticated portal instead', () => {
   const nav=read('src/Navigation/RootNavigation.js');
-  for(const route of ['Rcpage','Rcformscreen','Rcinternalpage','DeliveryChallan','Dcformscreen',
+  for(const route of ['StockManagement','Rcpage','Rcformscreen','Rcinternalpage','DeliveryChallan','Dcformscreen',
     'Dcinternalpage','PDIPage','Pdiformscreen','Pdiinternalpage','Formstatus','Formstatus1','Forminternalpage']) {
     assert.match(nav,new RegExp('name="'+route+'"\\s+component=\\{SharedWorkspaceScreen\\}'));
   }
@@ -182,4 +182,52 @@ test('native PDF download uses scoped Downloads with explicit fallback, validati
   assert.match(kotlin,/String\(bytes, 0, 5, Charsets.US_ASCII\) == "%PDF-"/);
   assert.match(kotlin,/setTitle\("PDF downloaded"\)/);
   assert.match(kotlin,/fun pdfError\(\)/);
+});
+
+test('stock route is shared, protects editors and allows only approved stock download paths', () => {
+  const f = fixture('stock',{loggedIn:true,draft:true});
+  assert.deepEqual(f.clicks,['stock']);
+  assert.equal(f.window.makrooAndroidHasDraft(),true);
+  assert.match(read('src/Screens/SharedWorkspaceScreen.js'),/StockManagement: \['stock', 'Stock Management'\]/);
+  const kotlin = read('android/app/src/main/java/com/rcapp/WorkspacePortalActivity.kt');
+  assert.match(kotlin,/"stock" to "Stock Management"/);
+  assert.match(kotlin,/\/api\/stock\/bulk-upload\/template/);
+  assert.match(kotlin,/\/api\/stock\/on-date\/export/);
+  assert.match(kotlin,/openWorkbookChooser\(\)/);
+});
+test('all redesigned surfaces display the requested attribution', () => {
+  for (const file of ['src/Screens/Dashboard.js','src/Screens/LoginScreen.js','src/Screens/Splash.js',
+    'android/app/src/main/java/com/rcapp/WorkspacePortalActivity.kt']) {
+    assert.match(read(file),/App Developed And Managed By Umar Farooq Chesti/);
+  }
+});
+test('PDI adds one optional hydraulic photo to the original named file inputs and photo map', () => {
+  const shell = {hidden:false};
+  const fields = {};
+  const labels = {batteryPhoto:'Battery photo'};
+  const form = {elements:{namedItem:key=>fields[key] || null}};
+  const block = {insertAdjacentElement(position, node) {
+    assert.equal(position,'afterend');
+    const input = node.children[1];
+    fields[input.name] = input;
+  }};
+  fields.batteryPhoto = {files:[],parentNode:block,closest:()=>block};
+  const document = {
+    getElementById:id=>id==='workspace-shell' ? shell : id==='pdi-form' ? form : null,
+    querySelector:()=>null,
+    createElement:()=>({dataset:{},children:[],append(...children){this.children.push(...children);}}),
+    head:{appendChild(){}},addEventListener(){},
+  };
+  const context = {location:{origin:'https://app.makroomotors.com'},document,pdiPhotoLabels:labels,
+    MutationObserver:class {observe(){}}};
+  context.window = context;
+  vm.runInNewContext(script.replace('__MAKROO_MODULE__', JSON.stringify('pdi')), context);
+  assert.equal(labels.hydraulicOilPhoto,'Hydraulic oil level photo');
+  assert.equal(fields.hydraulicOilPhoto.type,'file');
+  assert.equal(fields.hydraulicOilPhoto.accept,'image/*');
+  assert.equal(fields.hydraulicOilPhoto.required,undefined);
+  // Retain the existing form's mapping; no duplicate input on repeated injection.
+  const input = fields.hydraulicOilPhoto;
+  vm.runInNewContext(script.replace('__MAKROO_MODULE__', JSON.stringify('pdi')), context);
+  assert.equal(fields.hydraulicOilPhoto,input);
 });
