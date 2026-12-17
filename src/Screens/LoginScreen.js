@@ -8,6 +8,8 @@ import {
   StatusBar,
   Alert,
   ActivityIndicator,
+  ScrollView,
+  Image,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,10 +19,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const LoginScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
-  //s.umar.farooq17@gmail.com
   const [password, setPassword] = useState('');
 
-  // India@123
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -128,24 +128,27 @@ const LoginScreen = ({ navigation }) => {
 
   return (
     <View style={[styles.container,{ paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-      {/* Header with Linear Gradient */}
-      <StatusBar backgroundColor="white" barStyle="dark-content" />
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <StatusBar backgroundColor="#102F26" barStyle="light-content" />
       <LinearGradient
-        colors={['#7E5EA9', '#20AEBC']}
+        colors={['#102F26', '#216B4D']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={styles.titleContainer}>
+        <Image source={require('../Asset/Images/MacrooLogo.jpeg')} resizeMode="contain" style={styles.logo}/>
         <Text style={styles.title}>Makroo Motors</Text>
+        <Text style={styles.brandSub}>Employee workspace</Text>
       </LinearGradient>
 
-      <Text style={styles.subtitle}>Welcome Back</Text>
+      <View style={styles.panel}>
+      <Text style={styles.subtitle}>Sign in</Text>
 
-      {/* Email/Phone Input */}
+      <Text style={styles.label}>Email / Phone</Text>
       <View style={styles.inputContainer}>
         <View style={[styles.inputBox, emailError ? styles.inputError : null]}>
           <TextInput
             placeholder="Email/Phone"
-            placeholderTextColor="#aaa"
+            placeholderTextColor="#75857B"
             style={styles.inputText}
             value={email}
             onChangeText={handleEmailChange}
@@ -157,12 +160,12 @@ const LoginScreen = ({ navigation }) => {
         {emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
       </View>
 
-      {/* Password Input */}
+      <Text style={styles.label}>Password</Text>
       <View style={styles.inputContainer}>
         <View style={[styles.inputBox, passwordError ? styles.inputError : null]}>
           <TextInput
             placeholder="Password"
-            placeholderTextColor="#aaa"
+            placeholderTextColor="#75857B"
             style={styles.inputText}
             secureTextEntry
             value={password}
@@ -190,14 +193,14 @@ const LoginScreen = ({ navigation }) => {
         disabled={loading}
       >
         <LinearGradient
-          colors={['#7E5EA9', '#20AEBC']}
+          colors={['#102F26', '#216B4D']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={styles.gradientButton}>
           {loading ? (
             <ActivityIndicator color="#fff" size="small" />
           ) : (
-            <Text style={styles.loginText}>Login</Text>
+            <Text style={styles.loginText}>Sign in</Text>
           )}
         </LinearGradient>
       </TouchableOpacity>
@@ -211,114 +214,37 @@ const LoginScreen = ({ navigation }) => {
           </Text>
         </TouchableOpacity>
       </View>
+      </View>
+      <Text style={styles.footer}>App Developed And Managed By Umar Farooq Chesti</Text>
+      </ScrollView>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {  
-    padding: 25, 
-    flex: 1,
-    backgroundColor: 'white',
-  },
-  titleContainer: {
-    marginBottom: '30%',
-    alignSelf: 'center',
-    width: '120%',
-    padding: 25,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: { 
-    fontSize: 22, 
-    color: '#fff', 
-    textAlign: 'center',
-    fontFamily:"Inter_28pt-SemiBold" 
-  },
-  subtitle: {
-    fontSize: 20,
-    marginBottom: 30,
-    color: '#333',
-    alignSelf: 'center',
-    fontFamily:"Inter_28pt-Medium"
-  },
-  inputContainer: { 
-    marginBottom: 5 
-  },
-  inputBox: {
-    width: '100%',
-    height: 50,
-    borderWidth: 1,
-    borderColor: '#aaa',
-    borderRadius: 8,
-    justifyContent: 'center',
-    paddingHorizontal: 15,
-    marginBottom: 5,
-    backgroundColor: 'white',
-  },
-  inputError: { 
-    borderColor: '#ff0000', 
-    borderWidth: 1.5 
-  },
-  inputText: { 
-    color: '#333', 
-    fontSize: 16,
-    fontFamily:"Inter_28pt-Regular" 
-  },
-  errorText: { 
-    color: '#ff0000', 
-    fontSize: 12, 
-    marginLeft: 5, 
-    marginBottom: 10,
-    fontFamily:"Inter_28pt-Regular" 
-  },
-  forgotPassword: {
-    alignSelf: 'flex-start',
-    marginBottom: 30,
-    color: 'black',
-    fontSize: 14,
-    fontFamily:"Inter_28pt-Medium"
-  },
-  loginButton: {
-    width: '100%',
-    height: 50,
-    borderRadius: 8,
-    overflow: 'hidden',
-    marginBottom: 10,
-  },
-  gradientButton: {
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loginText: { 
-    color: '#fff', 
-    fontSize: 16,
-    fontFamily:"Inter_28pt-Medium"  
-  },
-  signupContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 0,
-  },
-  signupText: { 
-    color: '#666', 
-    fontSize: 15,
-    fontFamily:"Inter_28pt-Medium" 
-  },
-  signupLink: { 
-    color: '#7E5EA9', 
-    fontSize: 15, 
-    fontFamily:"Inter_28pt-SemiBold" 
-  },
-  disabledButton: {
-    opacity: 0.6,
-  },
-  disabledText: {
-    opacity: 0.6,
-  },
+  container:{flex:1,backgroundColor:'#102F26'},
+  content:{flexGrow:1,backgroundColor:'#F0F4F2',paddingBottom:18},
+  titleContainer:{alignItems:'center',justifyContent:'center',paddingHorizontal:24,paddingTop:30,paddingBottom:38,borderBottomWidth:3,borderBottomColor:'#E6B94C'},
+  logo:{width:76,height:76,backgroundColor:'#FFFFFF',borderRadius:17,marginBottom:15},
+  title:{fontSize:28,fontWeight:'800',color:'#FFF',textAlign:'center'},
+  brandSub:{fontSize:14,color:'#D0E4D8',marginTop:6},
+  panel:{backgroundColor:'#FFF',marginHorizontal:20,marginTop:22,padding:22,borderRadius:20,borderWidth:1,borderColor:'#DCE5DF',elevation:2},
+  subtitle:{fontSize:24,fontWeight:'800',color:'#15372A',marginBottom:24},
+  label:{fontSize:13,fontWeight:'600',color:'#314E40',marginBottom:7},
+  inputContainer:{marginBottom:15},
+  inputBox:{width:'100%',minHeight:52,borderWidth:1,borderColor:'#C6D5CC',borderRadius:10,justifyContent:'center',paddingHorizontal:13,backgroundColor:'#F9FBFA'},
+  inputError:{borderColor:'#AD3430',borderWidth:1.5},
+  inputText:{color:'#17382B',fontSize:16},
+  errorText:{color:'#AD3430',fontSize:12,marginTop:5},
+  forgotPassword:{alignSelf:'flex-end',marginBottom:21,color:'#176344',fontSize:14,fontWeight:'600'},
+  loginButton:{width:'100%',height:52,borderRadius:11,overflow:'hidden',marginBottom:20},
+  gradientButton:{width:'100%',height:'100%',justifyContent:'center',alignItems:'center'},
+  loginText:{color:'#fff',fontSize:16,fontWeight:'700'},
+  signupContainer:{flexDirection:'row',justifyContent:'center',alignItems:'center',flexWrap:'wrap'},
+  signupText:{color:'#526759',fontSize:14},
+  signupLink:{color:'#176344',fontSize:14,fontWeight:'700'},
+  disabledButton:{opacity:.6},
+  disabledText:{opacity:.6},
+  footer:{marginTop:'auto',paddingTop:26,paddingHorizontal:24,textAlign:'center',fontSize:11,lineHeight:17,color:'#526759',fontWeight:'600'},
 });
-
 export default LoginScreen;
