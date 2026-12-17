@@ -1,6 +1,8 @@
 package com.rcapp
 
+import android.app.Activity
 import android.content.Intent
+import com.facebook.react.bridge.BaseActivityEventListener
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import com.facebook.react.ReactPackage
@@ -19,11 +21,48 @@ class WorkspacePortalPackage : ReactPackage {
 
 class WorkspacePortalModule(private val context: ReactApplicationContext) :
     ReactContextBaseJavaModule(context) {
+    private var accountPromise: Promise? = null
+    private val accountRequest = 4310
+    init {
+        context.addActivityEventListener(object : BaseActivityEventListener() {
+            override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
+                if (requestCode != accountRequest) return
+                val pending = accountPromise
+                accountPromise = null
+                pending?.resolve(resultCode == Activity.RESULT_OK)
+            }
+        })
+    }
     override fun getName() = "MakrooWorkspace"
+
+    // Open the original web sign-in; only return a completion flag after the
+    // web session is authenticated. Never pass credentials or a legacy ID.
+    @ReactMethod
+    fun openAccount(promise: Promise) {
+        val activity = currentActivity
+        if (activity == null) {
+            promise.reject("NO_ACTIVITY", "Please try again.")
+            return
+        }
+        activity.runOnUiThread {
+            if (accountPromise != null) {
+                promise.reject("ACCOUNT_BUSY", "Sign-in is already open.")
+                return@runOnUiThread
+            }
+            accountPromise = promise
+            try {
+                activity.startActivityForResult(Intent(activity, WorkspacePortalActivity::class.java)
+                    .putExtra("module", "account"), accountRequest)
+            } catch (exception: Exception) {
+                accountPromise = null
+                promise.reject("OPEN_FAILED", "Could not open employee sign-in.")
+            }
+        }
+    }
 
     @ReactMethod
     fun open(module: String, promise: Promise) {
-        if (module !in WorkspacePortalActivity.MODULES) {
+        if (module == "account" || module !in WorkspacePortalActivity.MODULES) {
             promise.reject("INVALID_MODULE", "Unknown workspace module.")
             return
         }
