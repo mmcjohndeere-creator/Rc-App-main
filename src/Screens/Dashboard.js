@@ -60,6 +60,7 @@ const Dashboard = ({navigation}) => {
   };
 
   const menuItems = [
+    {id:'stock', title:'Stock Management', subtitle:'Live inventory, reports and stock approvals', icon:'inventory', navigation:'StockManagement'},
     {id:'rc', title:'RC Delivery', subtitle:'Registration certificate and number plate', icon:'badge', navigation:'Rcpage'},
     {id:'dc', title:'Delivery Challan', subtitle:'Customer and branch delivery', icon:'local-shipping', navigation:'DeliveryChallan'},
     {id:'pdi', title:'PDI Inspection', subtitle:'Vehicle inspection and handover', icon:'fact-check', navigation:'PDIPage'},
@@ -69,16 +70,17 @@ const Dashboard = ({navigation}) => {
   ];
   const renderMenuItem = ({item, index}) => (
     <View>
-      {index === 0 && <Text style={styles.groupHeading}>Delivery operations</Text>}
-      {index === 3 && <Text style={styles.groupHeading}>Management</Text>}
+      {index === 0 && <Text style={styles.groupHeading}>Inventory</Text>}
+      {index === 1 && <Text style={styles.groupHeading}>Delivery operations</Text>}
+      {index === 4 && <Text style={styles.groupHeading}>Management</Text>}
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={item.title}
-        activeOpacity={0.75} onPress={() => navigation.navigate(item.navigation)} style={styles.menuBox}>
-        <View style={styles.menuIcon}><Icon name={item.icon} size={25} color="#176344"/></View>
+        activeOpacity={0.75} onPress={() => navigation.navigate(item.navigation)} style={[styles.menuBox,item.id === 'stock' && styles.stockBox]}>
+        <View style={[styles.menuIcon,item.id === 'stock' && styles.stockIcon]}><Icon name={item.icon} size={26} color={item.id === 'stock' ? '#F3D480' : '#176344'}/></View>
         <View style={styles.menuDetails}>
-          <Text style={styles.menuText}>{item.title}</Text>
-          <Text style={styles.menuSubtitle}>{item.subtitle}</Text>
+          <Text style={[styles.menuText,item.id === 'stock' && styles.stockText]}>{item.title}</Text>
+          <Text style={[styles.menuSubtitle,item.id === 'stock' && styles.stockSubtitle]}>{item.subtitle}</Text>
         </View>
-        <Icon name="chevron-right" size={24} color="#64766c"/>
+        <Icon name="chevron-right" size={24} color={item.id === 'stock' ? '#F3D480' : '#64766c'}/>
       </TouchableOpacity>
     </View>
   );
@@ -87,11 +89,11 @@ const Dashboard = ({navigation}) => {
       <StatusBar backgroundColor="#102F26" barStyle="light-content"/>
       <View style={styles.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Profile" onPress={()=>navigation.navigate('Profile')}>
-          <Image source={require('../Asset/Images/profilerc.jpg')} style={styles.headerImage}/>
+          <Image source={require('../Asset/Images/MacrooLogo.jpeg')} style={styles.headerImage} resizeMode="contain"/>
         </TouchableOpacity>
         <View style={styles.headerTitleBlock}>
           <Text numberOfLines={1} style={styles.companyName}>Makroo Motor Corporation</Text>
-          <Text style={styles.headerText}>Dashboard</Text>
+          <Text style={styles.headerText}>Operations</Text>
         </View>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Log out" style={styles.iconButton} onPress={handleLogout}>
           <Icon name="logout" size={23} color="#fff"/>
@@ -99,24 +101,32 @@ const Dashboard = ({navigation}) => {
       </View>
       <FlatList data={menuItems} renderItem={renderMenuItem}
         keyExtractor={item=>item.id} contentContainerStyle={styles.menuContainer}
-        showsVerticalScrollIndicator={false}/>
+        showsVerticalScrollIndicator={false}
+        ListFooterComponent={<View style={styles.footer}><View style={styles.footerLine}/><Text style={styles.footerText}>App Developed And Managed By Umar Farooq Chesti</Text></View>}/>
     </View>
   );
 };
 const styles=StyleSheet.create({
-  container:{flex:1,backgroundColor:'#F3F6F4'},
-  header:{backgroundColor:'#102F26',flexDirection:'row',alignItems:'center',paddingVertical:18,paddingHorizontal:18,gap:12,borderBottomWidth:3,borderBottomColor:'#E6B94C'},
-  headerImage:{height:44,width:44,borderRadius:12,borderColor:'#d5e2d8',borderWidth:1},
+  container:{flex:1,backgroundColor:'#F0F4F2'},
+  header:{backgroundColor:'#102F26',flexDirection:'row',alignItems:'center',paddingVertical:20,paddingHorizontal:18,gap:12,borderBottomWidth:3,borderBottomColor:'#E6B94C'},
+  headerImage:{height:52,width:52,borderRadius:12,backgroundColor:'#fff',borderColor:'#d5e2d8',borderWidth:1},
   headerTitleBlock:{flex:1},
-  companyName:{fontSize:12,color:'#C6DAD0',fontWeight:'500'},
-  headerText:{fontSize:24,fontWeight:'700',color:'#FFFFFF',marginTop:2},
+  companyName:{fontSize:12,color:'#CEDFD5',fontWeight:'500'},
+  headerText:{fontSize:25,fontWeight:'800',color:'#FFFFFF',marginTop:3},
   iconButton:{height:44,width:44,borderRadius:12,backgroundColor:'#23483B',alignItems:'center',justifyContent:'center'},
-  menuContainer:{padding:18,paddingBottom:28},
-  groupHeading:{fontSize:13,fontWeight:'700',color:'#526759',marginTop:16,marginBottom:12,letterSpacing:.35},
-  menuBox:{flexDirection:'row',alignItems:'center',gap:12,paddingHorizontal:15,paddingVertical:16,backgroundColor:'#FFFFFF',borderColor:'#DCE5DF',borderWidth:1,borderRadius:14,marginBottom:10,minHeight:84},
-  menuIcon:{height:48,width:48,borderRadius:12,backgroundColor:'#E6F0E9',alignItems:'center',justifyContent:'center'},
+  menuContainer:{paddingHorizontal:18,paddingTop:8,paddingBottom:24},
+  groupHeading:{fontSize:14,fontWeight:'700',color:'#425A4E',marginTop:20,marginBottom:10},
+  menuBox:{flexDirection:'row',alignItems:'center',gap:13,paddingHorizontal:16,paddingVertical:16,backgroundColor:'#FFFFFF',borderColor:'#DCE5DF',borderWidth:1,borderRadius:17,marginBottom:10,minHeight:85,elevation:1},
+  stockBox:{backgroundColor:'#164A38',borderColor:'#164A38',paddingVertical:22,minHeight:102,elevation:3},
+  menuIcon:{height:49,width:49,borderRadius:15,backgroundColor:'#E6F0E9',alignItems:'center',justifyContent:'center'},
+  stockIcon:{backgroundColor:'#245D49'},
   menuDetails:{flex:1},
   menuText:{fontSize:16,fontWeight:'700',color:'#15372A'},
-  menuSubtitle:{fontSize:12,color:'#607166',marginTop:4,lineHeight:17},
+  stockText:{fontSize:19,color:'#FFFFFF'},
+  menuSubtitle:{fontSize:12,color:'#56695E',marginTop:4,lineHeight:18},
+  stockSubtitle:{color:'#D9E9DF'},
+  footer:{marginTop:20,alignItems:'center',paddingHorizontal:9},
+  footerLine:{height:2,width:40,backgroundColor:'#D4A73B',marginBottom:12,borderRadius:1},
+  footerText:{fontSize:11,lineHeight:17,color:'#506558',textAlign:'center',fontWeight:'600'},
 });
 export default Dashboard;
