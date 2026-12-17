@@ -33,7 +33,7 @@ function fixture({origin='https://app.makroomotors.com',loggedIn=true,ambiguous=
   }
   const rc=form(['chassis','engine','deliveredChallan']);
   const dc=form(['chassis','engine']);
-  const pdi=form(['chassis','tyreFrontLeft','tyreFrontRight','tyreRearLeft','tyreRearRight']);
+  const pdi=form(['chassis','tyreFrontLeft','tyreFrontRight','tyreRearLeft','tyreRearRight','batterySerial']);
   const pdiStock=new Node();
   const stock=new Map([
     ['CH-1000',{chassis:'CH-1000',engine:'ENG-1000'}],
@@ -172,4 +172,16 @@ test('native scanner bundles both on-device models and stays private to the app'
   assert.match(portal,/SCAN_LABELS\[target\]/);
   assert.match(portal,/assets.open\("workspace-scanner.js"\)/);
   assert.match(portal,/pausedAt = 0L\s+val request = scanRequest/);
+});
+
+test('Battery serial QR and printed text update only the battery number',()=>{
+  const f=fixture();
+  f.scan(f.pdi.fields.batterySerial,'Battery Serial No.',['{"batterySerial":"BAT123456","engine":"ENG998877"}']);
+  assert.equal(f.pdi.fields.batterySerial.value,'BAT123456');
+  assert.equal(f.pdi.fields.tyreFrontLeft.value,'');
+  f.scan(f.pdi.fields.batterySerial,'Battery Serial No.',['BATTERY SERIAL NO: BATT987654'],'text');
+  assert.equal(f.pdi.fields.batterySerial.value,'BATT987654');
+  assert.deepEqual(f.pdi.fields.batterySerial.events,['input','change','input','change']);
+  f.scan(f.pdi.fields.batterySerial,'Battery Serial No.',[]);
+  assert.equal(f.pdi.fields.batterySerial.value,'BATT987654');
 });
