@@ -1,11 +1,11 @@
-name: Build Android Serial Scanner Test APK
-run-name: Serial Scanner and PDF Android Test APK
+name: Build Android Stock and PDI Test APK
+run-name: Stock Management, PDI and Android Redesign Test APK
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - build/serial-scanner-test
+      - build/stock-pdi-redesign-test
 
 permissions:
   contents: read
@@ -34,7 +34,7 @@ jobs:
         run: |
           node --check android/app/src/main/assets/workspace-android.js
           node --check android/app/src/main/assets/workspace-scanner.js
-          node -e "const babel=require('@babel/core'); const fs=require('fs'); for(const f of ['src/Navigation/RootNavigation.js','src/Screens/Dashboard.js','src/Screens/SharedWorkspaceScreen.js']){ babel.parseSync(fs.readFileSync(f,'utf8'),{filename:f}); console.log(f+' OK'); }"
+          node -e "const babel=require('@babel/core'); const fs=require('fs'); for(const f of ['src/Navigation/RootNavigation.js','src/Screens/Dashboard.js','src/Screens/SharedWorkspaceScreen.js','src/Screens/LoginScreen.js','src/Screens/Splash.js']){ babel.parseSync(fs.readFileSync(f,'utf8'),{filename:f}); console.log(f+' OK'); }"
       - name: Make Gradle executable
         run: chmod +x android/gradlew
       - name: Build Release APK
@@ -43,5 +43,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RC-App-Serial-Scanner-Test-APK
+          name: RC-App-Stock-PDI-Redesign-Test-APK
           path: android/app/build/outputs/apk/release/*.apk
