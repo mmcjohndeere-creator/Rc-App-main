@@ -29,7 +29,8 @@
     ...[
       ['tyreFrontLeft','Front Left Tyre No.'], ['tyreFrontRight','Front Right Tyre No.'],
       ['tyreRearLeft','Rear Left Tyre No.'], ['tyreRearRight','Rear Right Tyre No.'],
-    ].map(([name,label]) => ({id:'pdi-'+name,label,kind:'tyre',source:'text',anchor:()=>formField('pdi-form',name)}))
+    ].map(([name,label]) => ({id:'pdi-'+name,label,kind:'tyre',source:'text',anchor:()=>formField('pdi-form',name)})),
+    {id:'pdi-batterySerial',label:'Battery Serial No.',kind:'battery',source:'text',anchor:()=>formField('pdi-form','batterySerial')}
   ];
 
   const installed = new Map();
@@ -63,6 +64,7 @@
     const normalized = normalizeSerial(key);
     if (kind === 'chassis') return ['CHASSIS','CHASSISNO','CHASSISNUMBER','VIN','VINNO'].includes(normalized);
     if (kind === 'engine') return ['ENGINE','ENGINENO','ENGINENUMBER','ENGINESERIAL','ENGINESERIALNO'].includes(normalized);
+    if (kind === 'battery') return ['BATTERY','BATTERYNO','BATTERYNUMBER','BATTERYSERIAL','BATTERYSERIALNO','BATTERYSERIALNUMBER','SERIAL','SERIALNO','SERIALNUMBER'].includes(normalized);
     return ['TYRE','TIRE','TYRENO','TIRENO','TYRENUMBER','TIRENUMBER','SERIAL','SERIALNO','SERIALNUMBER','DOT'].includes(normalized) ||
       /^(?:TYRE|TIRE)(?:FRONT|REAR)(?:LEFT|RIGHT)$/.test(normalized);
   }
@@ -73,10 +75,11 @@
     const labelled = [], generic = [];
     const pattern = kind === 'chassis' ? /\b(?:CHASSIS(?:\s*(?:NO\.?|NUMBER))?|VIN(?:\s*NO\.?)?)[\s:=#-]+(.+)/i
       : kind === 'engine' ? /\bENGINE(?:\s*(?:SERIAL\s*)?(?:NO\.?|NUMBER))?[\s:=#-]+(.+)/i
+      : kind === 'battery' ? /\b(?:BATTERY\s*(?:SERIAL\s*)?(?:NO\.?|NUMBER)?|SERIAL(?:\s*(?:NO\.?|NUMBER))?)[\s:=#-]+(.+)/i
       : /\b(?:(?:TYRE|TIRE)\s*(?:SERIAL\s*)?(?:NO\.?|NUMBER)?|SERIAL(?:\s*(?:NO\.?|NUMBER))?|DOT)[\s:=#-]+(.+)/i;
     function add(list, value) {
       const result = tidy(value);
-      if (/^(?:NO|NUMBER|SERIAL|CHASSIS|ENGINE|VIN|TYRE|TIRE|DOT)(?:NO|NUMBER)?$/.test(normalizeSerial(result))) return;
+      if (/^(?:NO|NUMBER|SERIAL|CHASSIS|ENGINE|VIN|TYRE|TIRE|DOT|BATTERY)(?:NO|NUMBER)?$/.test(normalizeSerial(result))) return;
       if (result.length > 1 && result.length <= 100 &&
           /^[A-Za-z0-9][A-Za-z0-9 ./_-]*$/.test(result) &&
           !/^https?:/i.test(result)) list.push(result);
@@ -106,7 +109,7 @@
         continue;
       }
       // Insert boundaries if labels appear side-by-side on a single tag.
-      const lines = value.replace(/\s+(?=(?:CHASSIS|ENGINE|VIN|SERIAL|TYRE|TIRE)\s*(?:NO\.?|NUMBER|SERIAL)?\s*[:=#])/gi,'\n')
+      const lines = value.replace(/\s+(?=(?:CHASSIS|ENGINE|VIN|SERIAL|TYRE|TIRE|BATTERY)\s*(?:NO\.?|NUMBER|SERIAL)?\s*[:=#])/gi,'\n')
         .split(/[\r\n;,|]+/);
       for (const line of lines) {
         const match = line.match(pattern);
@@ -120,7 +123,7 @@
       const normalized = normalizeSerial(value);
       if (!normalized || unique.has(normalized)) continue;
       // Free-form tyre fields are serials, not arbitrary printed words.
-      if (kind === 'tyre' && (!/\d/.test(normalized) || normalized.length < 3 || normalized.length > 48)) continue;
+      if ((kind === 'tyre' || kind === 'battery') && (!/\d/.test(normalized) || normalized.length < 3 || normalized.length > 48)) continue;
       unique.set(normalized,value.toUpperCase());
     }
     return Array.from(unique.values()).slice(0,40);
@@ -229,7 +232,7 @@
     const target = binding.target;
     const read = candidates(values,target.kind);
     if (target.source === 'text') {
-      if (!read.length) message(binding,'No tyre serial detected. Scan closer or enter it manually.',true);
+      if (!read.length) message(binding,'No '+(target.kind === 'battery' ? 'battery' : 'tyre')+' serial detected. Scan closer or enter it manually.',true);
       else offer(binding,read.map(value => ({value,label:value})),mode);
       return true;
     }
