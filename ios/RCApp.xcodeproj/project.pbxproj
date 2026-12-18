@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1B200000000000000000013 /* workspace-scanner.js in Resources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000003 /* workspace-scanner.js */; };
+		A1B200000000000000000012 /* workspace-android.js in Resources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000002 /* workspace-android.js */; };
+		A1B200000000000000000011 /* MakrooWorkspace.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000001 /* MakrooWorkspace.m */; };
 		0C80B921A6F3F58F76C31292 /* libPods-RCApp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-RCApp.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
@@ -27,6 +30,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		A1B200000000000000000003 /* workspace-scanner.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = workspace-scanner.js; path = "../android/app/src/main/assets/workspace-scanner.js"; sourceTree = SOURCE_ROOT; };
+		A1B200000000000000000002 /* workspace-android.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = workspace-android.js; path = "../android/app/src/main/assets/workspace-android.js"; sourceTree = SOURCE_ROOT; };
+		A1B200000000000000000001 /* MakrooWorkspace.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = MakrooWorkspace.m; path = "RCApp/MakrooWorkspace.m"; sourceTree = SOURCE_ROOT; };
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* RCApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RCApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = RCApp/Images.xcassets; sourceTree = "<group>"; };
@@ -67,6 +73,9 @@
 			isa = PBXGroup;
 			children = (
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
+				A1B200000000000000000001 /* MakrooWorkspace.m */,
+				A1B200000000000000000002 /* workspace-android.js */,
+				A1B200000000000000000003 /* workspace-scanner.js */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
@@ -201,6 +210,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1B200000000000000000012 /* workspace-android.js in Resources */,
+				A1B200000000000000000013 /* workspace-scanner.js in Resources */,
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				8634F62DAD9F422489ECA684 /* Inter_28pt-Medium.ttf in Resources */,
@@ -291,6 +302,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1B200000000000000000011 /* MakrooWorkspace.m in Sources */,
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -326,7 +338,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.makroomotors.employee;
 				PRODUCT_NAME = RCApp;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -353,7 +365,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.makroomotors.employee;
 				PRODUCT_NAME = RCApp;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
