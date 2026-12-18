@@ -1,0 +1,63 @@
+name: Private iOS Simulator Build
+run-name: Makroo Motors iOS private simulator validation
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - build/ios-private-test
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Test shared business rules and iOS integration
+        run: |
+          npm test -- --runInBand __tests__/deliveryChallanParity.test.js __tests__/webFormOptions.test.js __tests__/webOnlyForms.test.js __tests__/sharedWorkspace.test.js __tests__/workspacePortal.test.js __tests__/workspaceScanner.test.js __tests__/iosWorkspace.test.js
+          node --check android/app/src/main/assets/workspace-android.js
+          node --check android/app/src/main/assets/workspace-scanner.js
+          plutil -lint ios/RCApp/Info.plist ios/RCApp.xcodeproj/project.pbxproj
+      - name: Prepare company icon
+        run: |
+          sips -s format png -z 1024 1024 src/Asset/Images/MacrooLogo.jpeg --out ios/RCApp/Images.xcassets/AppIcon.appiconset/MakrooIcon.png
+      - name: Install CocoaPods
+        working-directory: ios
+        run: |
+          xcodebuild -version
+          pod --version
+          pod install
+      - name: Compile iOS simulator app without signing
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/RCApp.xcworkspace -scheme RCApp -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath ios-build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build | tee ios-build.log
+      - name: Verify packaged portal
+        run: |
+          app=ios-build/Build/Products/Release-iphonesimulator/RCApp.app
+          test -d "$app"
+          test -f "$app/main.jsbundle"
+          test -f "$app/workspace-android.js"
+          test -f "$app/workspace-scanner.js"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist"
+          ditto -c -k --sequesterRsrc --keepParent "$app" Makroo-Motors-iOS-Simulator.zip
+      - name: Upload simulator-only build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Makroo-Motors-iOS-Simulator
+          path: Makroo-Motors-iOS-Simulator.zip
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iOS-build-diagnostics
+          path: ios-build.log
+          if-no-files-found: ignore
